@@ -5,18 +5,17 @@ use Carbon\Carbon;
 class Kehadiran extends Model
 {
     protected $table = 'kehadiran';
-    protected $primaryKey = 'id_kehadiran'; // Tentukan primary key sesuai dengan struktur tabel
 
     protected $guarded = [];
-    protected $with = ['mahasiswa','dplmentoring'];
+    protected $with = ['user'];
 
-    public function mahasiswa()
+    public function user()
     {
-        return $this->hasOne(Mahasiswa::class,'email','email');
+        return $this->belongsTo(User::class, 'user_id');
     }
-    public function dplmentoring()
+
+    public function mentoring()
     {
-        return $this->hasOne(Dplmentoring::class,'email_mahasiswa','email');
+        return $this->hasOne(Mentoring::class, 'pegawai_id', 'user_id');
     }
-    
 }

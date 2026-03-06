@@ -32,21 +32,17 @@ class LogkehadiranExport implements FromCollection, WithHeadings, WithMapping, W
     public function collection()
     {
         // Jika email diberikan, filter berdasarkan email tersebut (untuk mahasiswa)
-        if ($this->email) {
-            return Kehadiran::with(['mahasiswa'])
-                ->where('email', $this->email)
-                ->get();
-        }
-        
-        // Ambil data sesuai dengan role user
-        if (Auth::check() && Auth::user()->role == 'dpl') {
-            return Kehadiran::with(['mahasiswa', 'dplmentoring'])
-                ->whereHas('dplmentoring', function ($query) {
-                    $query->where('email_dpl', Auth::user()->email);
-                })
-                ->get();
+        if (Auth::check() && Auth::user()->role == 'pegawai') {
+            return Kehadiran::where("user_id", Auth::user()->id)
+                        ->orderBy('tanggal', 'desc')->get();
+        } elseif (Auth::check() && Auth::user()->role == 'supervisor') {
+            return Kehadiran::with('mentoring')
+                        ->whereHas('mentoring', function ($query) {
+                            $query->where('supervisor_id', Auth::user()->id);
+                        })
+                        ->orderBy('tanggal', 'desc')->get();
         } else {
-            return Kehadiran::with(['mahasiswa'])->get();
+            return Kehadiran::orderBy('tanggal', 'desc')->get();
         }
     }
 

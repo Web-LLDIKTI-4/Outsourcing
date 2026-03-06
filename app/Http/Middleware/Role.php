@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class Role
 {
@@ -18,7 +19,7 @@ class Role
     {
         // Verifikasi apakah peran pengguna ada di antara peran yang diizinkan
         foreach ($roles as $role) {
-            if ($request->user()->role == $role) {
+            if (Auth::user()->role == $role) {
                 return $next($request);
             }
         }

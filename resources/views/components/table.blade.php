@@ -94,16 +94,29 @@
                 }
             },
             @endif
-            @if($withSearch)
+            @php
+                $specialTargets = [];
+                foreach($columns as $index => $col) {
+                    if(in_array($col['name'] ?? '', ['DT_RowIndex', 'action'])) {
+                        $specialTargets[] = $index;
+                    }
+                }
+            @endphp
             columnDefs: [
+                @if($withSearch)
                 {
                     render: function (data, type, full, meta) {
                         return "<div class='text-wrap'>" + data + "</div>";
                     },
-                    targets: 3
+                    targets: '_all'
+                },
+                @endif
+                {
+                    width: '1',
+                    className: 'text-center',
+                    targets: @json($specialTargets)
                 }
             ],
-            @endif
         });
     });
 </script>

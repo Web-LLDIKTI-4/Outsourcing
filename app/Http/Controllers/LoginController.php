@@ -12,6 +12,7 @@ class LoginController extends Controller
 	public function index(){
 		return view('login');
 	}
+
     public function proseslogin(Request $request){
         $ret=array('success'=>false,'messages'=>array());
 		$validator = Validator::make($request->all(), [
@@ -54,15 +55,14 @@ class LoginController extends Controller
 		return redirect('/');
 	}
 
-	public function createuser(){
-		$user = User::create([
-            'email' =>"admin@gmail.com",
-			'name' => "Idik Nursidik",
-            'password' => Hash::make("rahasia"),
-            'email_verified_at' => date('Y-m-d H:i:s'),
-            'created_at' => date('Y-m-d H:i:s')
-        ]);
+	// public function createuser(){
+	// 	$user = User::create([
+    //         'email' =>"admin@gmail.com",
+	// 		'name' => "Idik Nursidik",
+    //         'password' => Hash::make("rahasia"),
+    //         'email_verified_at' => date('Y-m-d H:i:s'),
+    //         'created_at' => date('Y-m-d H:i:s')
+    //     ]);
 
-	}
-    
+	// }
 }

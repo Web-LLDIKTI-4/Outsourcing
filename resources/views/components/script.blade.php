@@ -6,6 +6,20 @@
 
 <script>
 $(function(){
+    // Handle session flash messages
+    @if(session('warning'))
+        toastr.warning("{{ session('warning') }}");
+    @endif
+    @if(session('success'))
+        toastr.success("{{ session('success') }}");
+    @endif
+    @if(session('error'))
+        toastr.error("{{ session('error') }}");
+    @endif
+    @if(session('info'))
+        toastr.info("{{ session('info') }}");
+    @endif
+
     $('#modalku').on('show.bs.modal', function () {
         $(".modal-dialog").addClass("{{ $modalSize }}");
     })

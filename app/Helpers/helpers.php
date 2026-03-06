@@ -8,11 +8,11 @@ if (! function_exists('deleteButton')) {
      * @param  string  $url  URL endpoint destroy (tanpa ID)
      * @param  string  $tableId  ID DataTable untuk reload setelah hapus
      * @param  string|null  $idField  Nama field ID untuk request (null = auto dari url, e.g. kecamatan/destroy -> id_kecamatan)
-     * @param  string  $method  HTTP method (default: PUT)
+     * @param  string  $method  HTTP method (default: DELETE)
      * @param  string  $icon  Icon class (default: ri-delete-bin-line)
      * @return string
      */
-    function deleteButton($id, $url, $tableId, $idField = null, $method = 'PUT', $icon = 'ri-delete-bin-line')
+    function deleteButton($id, $url, $tableId, $idField = null, $method = 'DELETE', $icon = 'ri-delete-bin-line')
     {
         // Auto-detect idField dari URL jika tidak disediakan
         // e.g. kecamatan/destroy -> id_kecamatan, mahasiswa/destroy -> id_mahasiswa
@@ -95,6 +95,186 @@ if (! function_exists('actionButtons')) {
     function actionButtons(...$buttons)
     {
         return '<div class="d-flex gap-1">'.implode(' ', $buttons).'</div>';
+    }
+}
+
+if (! function_exists('formatText')) {
+    /**
+     * Format text: strip HTML tags, decode entities, trim whitespace
+     *
+     * @param  string|null  $text  Text to format
+     * @param  int|null  $limit  Optional character limit for truncation
+     * @param  string  $suffix  Suffix when truncated (default: '...')
+     * @return string
+     */
+    function formatText($text, $limit = null, $suffix = '...')
+    {
+        if (empty($text)) {
+            return '-';
+        }
+        
+        // Strip HTML tags
+        $text = strip_tags($text);
+        
+        // Decode HTML entities
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        
+        // Trim whitespace
+        $text = trim($text);
+        
+        // Truncate if limit specified
+        if ($limit && mb_strlen($text) > $limit) {
+            $text = mb_substr($text, 0, $limit) . $suffix;
+        }
+        
+        // Convert newlines to <br> for HTML display
+        $text = nl2br($text);
+        
+        return $text;
+    }
+}
+
+if (! function_exists('formatDate')) {
+    /**
+     * Format date to Indonesian format
+     *
+     * @param  string|null  $date  Date to format
+     * @param  string  $format  Output format (default: 'd M Y')
+     * @return string
+     */
+    function formatDate($date, $format = 'd M Y')
+    {
+        if (empty($date)) {
+            return '-';
+        }
+        
+        try {
+            return \Carbon\Carbon::parse($date)->translatedFormat($format);
+        } catch (\Exception $e) {
+            return $date;
+        }
+    }
+}
+
+if (! function_exists('formatDateTime')) {
+    /**
+     * Format datetime to Indonesian format
+     *
+     * @param  string|null  $datetime  Datetime to format
+     * @param  string  $format  Output format (default: 'd M Y H:i')
+     * @return string
+     */
+    function formatDateTime($datetime, $format = 'd M Y H:i')
+    {
+        if (empty($datetime)) {
+            return '-';
+        }
+        
+        try {
+            return \Carbon\Carbon::parse($datetime)->translatedFormat($format);
+        } catch (\Exception $e) {
+            return $datetime;
+        }
+    }
+}
+
+if (! function_exists('formatNumber')) {
+    /**
+     * Format number with thousand separator
+     *
+     * @param  int|float|null  $number  Number to format
+     * @param  int  $decimals  Decimal places (default: 0)
+     * @param  string  $decSeparator  Decimal separator (default: ',')
+     * @param  string  $thousandsSeparator  Thousands separator (default: '.')
+     * @return string
+     */
+    function formatNumber($number, $decimals = 0, $decSeparator = ',', $thousandsSeparator = '.')
+    {
+        if ($number === null || $number === '') {
+            return '-';
+        }
+        
+        return number_format($number, $decimals, $decSeparator, $thousandsSeparator);
+    }
+}
+
+if (! function_exists('formatCurrency')) {
+    /**
+     * Format number as Indonesian Rupiah
+     *
+     * @param  int|float|null  $amount  Amount to format
+     * @param  bool  $withPrefix  Include 'Rp' prefix (default: true)
+     * @return string
+     */
+    function formatCurrency($amount, $withPrefix = true)
+    {
+        if ($amount === null || $amount === '') {
+            return '-';
+        }
+        
+        $formatted = number_format($amount, 0, ',', '.');
+        
+        return $withPrefix ? 'Rp ' . $formatted : $formatted;
+    }
+}
+
+if (! function_exists('formatPhone')) {
+    /**
+     * Format phone number with dashes
+     *
+     * @param  string|null  $phone  Phone number
+     * @return string
+     */
+    function formatPhone($phone)
+    {
+        if (empty($phone)) {
+            return '-';
+        }
+        
+        // Remove non-numeric characters
+        $phone = preg_replace('/[^0-9]/', '', $phone);
+        
+        // Format based on length
+        if (strlen($phone) >= 10) {
+            return substr($phone, 0, 4) . '-' . substr($phone, 4, 4) . '-' . substr($phone, 8);
+        }
+        
+        return $phone;
+    }
+}
+
+if (! function_exists('truncateText')) {
+    /**
+     * Truncate text with word boundary
+     *
+     * @param  string|null  $text  Text to truncate
+     * @param  int  $limit  Character limit (default: 100)
+     * @param  string  $suffix  Suffix when truncated (default: '...')
+     * @return string
+     */
+    function truncateText($text, $limit = 100, $suffix = '...')
+    {
+        if (empty($text)) {
+            return '-';
+        }
+        
+        $text = strip_tags($text);
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace('/\s+/', ' ', trim($text));
+        
+        if (mb_strlen($text) <= $limit) {
+            return $text;
+        }
+        
+        // Find last space within limit
+        $truncated = mb_substr($text, 0, $limit);
+        $lastSpace = mb_strrpos($truncated, ' ');
+        
+        if ($lastSpace !== false) {
+            $truncated = mb_substr($truncated, 0, $lastSpace);
+        }
+        
+        return $truncated . $suffix;
     }
 }
 

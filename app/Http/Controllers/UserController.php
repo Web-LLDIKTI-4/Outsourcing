@@ -11,7 +11,7 @@ use App\Models\Logkegiatan;
 use App\Models\Mahasiswa;
 use App\Models\Nilaikonversi;
 use App\Models\Pjdesa;
-use App\Models\Satuanpendidikan;
+use App\Models\Jabatan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -22,61 +22,45 @@ class UserController extends Controller
 {
     public function index()
     {
-        return view('admin.user.index');
+        return view('user.index');
     }
 
     public function listdata()
     {
-        return view('admin.user.list');
+        return view('user.list');
     }
 
     public function listdataserver(Request $request)
     {
         try {
-            $data = User::with(['mahasiswa.sp', 'dpl.kecamatan'])
-                ->whereIn('role', ['mahasiswa', 'dpl', 'pt']);
+            $data = User::whereIn('role', ['supervisor', 'pegawai']);
 
             return DataTables::eloquent($data)
                 ->addIndexColumn()
-                ->addColumn('nim_nidn', function ($row) {
-                    if ($row->role === 'mahasiswa' && $row->mahasiswa) {
-                        return $row->mahasiswa->nim ?? '-';
-                    } elseif ($row->role === 'dpl' && $row->dpl) {
-                        return $row->dpl->nidn ?? '-';
+                ->addColumn('nidn', function ($row) {
+                    if ($row->role === 'pegawai' && $row->pegawai) {
+                        return $row->pegawai->nidn ?? '-';
                     }
 
                     return '-';
                 })
-                ->addColumn('perguruan_tinggi', function ($row) {
-                    if ($row->role === 'mahasiswa' && $row->mahasiswa) {
-                        return ($row->mahasiswa->sp && $row->mahasiswa->sp->nm_lemb)
-                            ? $row->mahasiswa->sp->nm_lemb
-                            : ($row->mahasiswa->kodept ?? '-');
-                    } elseif ($row->role === 'dpl' && $row->dpl) {
-                        return ($row->dpl->kecamatan && $row->dpl->kecamatan->kecamatan)
-                            ? $row->dpl->kecamatan->kecamatan
-                            : ($row->dpl->kodept ?? '-');
+                ->addColumn('tim_kerja', function ($row) {
+                    if ($row->role === 'pegawai' && $row->pegawai) {
+                        return ($row->pegawai->kecamatan && $row->pegawai->kecamatan->kecamatan)
+                            ? $row->pegawai->kecamatan->kecamatan
+                            : ($row->pegawai->kodept ?? '-');
                     }
 
                     return '-';
                 })
                 ->addColumn('role', function ($row) {
-                    if ($row->role == 'mahasiswa') {
-                        return 'Mahasiswa';
-                    } elseif ($row->role == 'dpl') {
-                        return 'Mentor';
-                    } elseif ($row->role == 'pt') {
-                        return 'Perguruan Tinggi';
-                    } else {
-                        return ucfirst($row->role);
-                    }
+                    return ucfirst($row->role);
                 })
                 ->addColumn('action', function ($row) {
-                    if ($row->role != 'pt') {
-                        return editButton(url('user/edit/'.$row->id), 'Edit User PT');
-                    } else {
-                        return editButton(url('user/edituserpt/'.$row->id), 'Edit User Mentor');
-                    }
+                    if (in_array($row->role, ['supervisor'])) {
+                        return editButton(route('user.edit', $row->id), 'Edit Non Pegawai');
+                    } 
+                    return editButton(route('pegawai.edit', $row->id), 'Edit Pegawai');
                 })
                 ->rawColumns(['action'])
                 ->make(true);
@@ -85,77 +69,27 @@ class UserController extends Controller
         }
     }
 
-    public function getdatamember()
-    {
-        return view('admin.user.listmember');
-    }
-
-    public function getdatamemberserver(Request $request)
-    {
-        $data = Mahasiswa::with('sp')
-            ->whereDoesntHave('user')
-            ->select('mahasiswa.*');
-
-        return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('perguruan_tinggi', function ($row) {
-                return ($row->sp && $row->sp->nm_lemb)
-                    ? $row->sp->nm_lemb
-                    : ($row->kodept ?? '-');
-            })
-            ->addColumn('checkbox', function ($row) {
-                return '<input type="checkbox" name="createuser[]" value="'.$row->email.'">';
-            })
-            ->rawColumns(['checkbox'])
-            ->make(true);
-    }
-
-    public function insert(Request $request)
-    {
-        if ($request->createuser) {
-            $data = [];
-
-            foreach ($request->createuser as $createuser) {
-
-                $mahasiswa = Mahasiswa::where('email', $createuser)->first();
-                if ($mahasiswa) {
-                    $data[] = [
-                        'name' => $mahasiswa->nama,
-                        'email' => $createuser,
-                        'password' => Hash::make($mahasiswa->nim),
-                        'role' => 'mahasiswa',
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ];
-                }
-            }
-            // insert data baru
-            User::insert($data);
-
-            return response()->json(['success' => true, 'message' => 'User berhasil dibuat']);
-        } else {
-            return response()->json(['success' => false, 'message' => 'User harus dipilih']);
-        }
-    }
-
     public function adduser()
     {
-        $role = ['admin', 'dpl'];
-
-        return view('admin.user.tambah', compact('role'));
+        $role = ['admin', 'supervisor'];
+        return view('user.tambah', compact('role'));
     }
 
-    public function insertuser(Request $request)
+    public function storeuser(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
-            'email' => 'required|email',
+            'email' => 'required|email|unique:users,email',
             'password' => 'required', // Validasi numerik
+            'role' => 'required|in:admin,supervisor'
         ], [
             'name.required' => 'Nama harus di isi.',
             'email.required' => 'Email harus di isi.',
             'email.email' => 'Email harus tidak valid.',
+            'email.unique' => 'Email sudah digunakan!',
             'password.required' => 'Password harus di isi.',
+            'role.required' => 'Role harus di isi.',
+            'role.in' => 'Role harus admin atau supervisor.'
         ]);
 
         $validator->after(function ($validator) use ($request) {
@@ -182,31 +116,31 @@ class UserController extends Controller
         ];
         User::insert($data);
 
-        return response()->json(['success' => true, 'message' => 'user berhasil dibuat']);
+        return response()->json(['success' => true, 'message' => 'Non pegawai berhasil dibuat']);
     }
 
-    public function edit(Request $request)
+    public function edituser(Request $request, String $id)
     {
-        $data = User::find($request->id);
-        $role = ['mahasiswa', 'dpl'];
-        $akses = ['pjdesa' => 'Jadikan Ketua Kelompok Magang', 'hapuspjdesa' => 'Hapus Akses Ketua Kelompok Magang'];
+        $data = User::find($id);
+        $role = ['admin', 'supervisor'];
 
-        return view('admin.user.edit', compact('data', 'role', 'akses'));
+        return view('user.edit', compact('data', 'role'));
     }
 
-    public function updateuser(Request $request)
+    public function updateuser(Request $request, String $id)
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
-            'email' => 'required|email',
+            'email' => 'required|email|unique:users,email,'.$id,
         ], [
             'name.required' => 'Nama harus di isi.',
             'email.required' => 'Email harus di isi.',
+            'email.unique' => 'Email sudah digunakan!',
             'email.email' => 'Email harus tidak valid.',
         ]);
 
-        $validator->after(function ($validator) use ($request) {
-            $cekdata = User::where('id', '!=', $request->id)->where('email', $request->email)->exists(); // Menggunakan exists() untuk mengecek keberadaan data
+        $validator->after(function ($validator) use ($request, $id) {
+            $cekdata = User::where('id', '!=', $id)->where('email', $request->email)->exists(); // Menggunakan exists() untuk mengecek keberadaan data
             if ($cekdata) {
                 $validator->errors()->add('email', 'Email sudah digunakan!');
             }
@@ -224,81 +158,45 @@ class UserController extends Controller
             'name' => $request->name,
             'role' => $request->role,
         ];
-        if ($request->akses != 'null' && $request->role == 'mahasiswa') {
-            if ($request->akses == 'hapuspjdesa') {
-                $data['akses'] = null;
-            } else {
-                $data['akses'] = $request->akses;
-            }
-        }
+
         if ($request->password) {
             $data['password'] = Hash::make($request->password);
         }
-        // cek data dulu
-        $cekdata = User::where('id', $request->id)->first();
-        if ($cekdata) {
-            if ($cekdata->email != $request->email) {// jika email berubah
-                $data['email'] = $request->email;
-                $data_up = [
-                    'email' => $request->email,
-                ];
-                if ($request->role == 'mahasiswa') {
-                    // update table mahasiswa
-                    Mahasiswa::where('email', $cekdata->email)->update($data_up);
-                    // update table kehadiran
-                    Kehadiran::where('email', $cekdata->email)->update($data_up);
-                    // update dpl_mentoring
-                    Dplmentoring::where('email_mahasiswa', $cekdata->email)->update(['email_mahasiswa' => $request->email]);
-                    // update log harian
-                    Logkegiatan::where('email', $cekdata->email)->update($data_up);
-                    // update log bulanan
-                    Logbulanan::where('email', $cekdata->email)->update($data_up);
-                    // update pj desa
-                    Pjdesa::where('email', $cekdata->email)->update($data_up);
-                    // capaian kpi
-                    Kpicapaian::where('email', $cekdata->email)->update($data_up);
 
-                } else {
-                    Dpllaporan::where('email', $cekdata->email)->update($data_up);
-                    // update dpl_mentoring
-                    Dplmentoring::where('email_dpl', $cekdata->email)->update(['email_dpl' => $request->email]);
-                    // update konversi nilai
-                    Nilaikonversi::where('email_dpl', $cekdata->email)->update(['email_dpl' => $request->email]);
-                }
-            }
-        }
+        User::where('id', $id)->update($data);
 
-        User::where('id', $request->id)->update($data);
-
-        return response()->json(['success' => true, 'message' => 'User berhasil diupdate']);
+        return response()->json(['success' => true, 'message' => 'Non pegawai berhasil diubah']);
     }
 
-    public function adduserpt()
+    public function addpegawai()
     {
-        $role = ['pt'];
-        $sp = Satuanpendidikan::get();
-
-        return view('admin.user.tambah_pt', compact('role', 'sp'));
+        $role = ['pegawai'];
+        $jabatan = Jabatan::orderBy('jabatan')->get();
+        return view('user.tambah-pegawai', compact('role', 'jabatan'));
     }
 
-    public function insertuserpt(Request $request)
+    public function storepegawai(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
-            'kodept' => 'required',
+            'email' => 'required|email|unique:users,email',
             'password' => 'required', // Validasi numerik
+            'role' => 'required'
         ], [
             'name.required' => 'Nama harus di isi.',
-            'kodept.required' => 'Email harus di isi.',
+            'email.required' => 'Email harus di isi.',
+            'email.email' => 'Email harus tidak valid.',
+            'email.unique' => 'Email sudah digunakan!',
             'password.required' => 'Password harus di isi.',
+            'role.required' => 'Role harus di isi.'
         ]);
 
         $validator->after(function ($validator) use ($request) {
-            $cekdata = User::where('email', $request->kodept)
+            $cekdata = User::where('email', $request->email)
                 ->exists(); // Menggunakan exists() untuk mengecek keberadaan data
 
             if ($cekdata) {
-                $validator->errors()->add('kodept', 'kodept sudah digunakan!');
+                $validator->errors()->add('email', 'Email sudah digunakan!');
             }
         });
 
@@ -310,43 +208,38 @@ class UserController extends Controller
             ], 200);
         }
         $data = [
+            'jabatan_id' => $request->jabatan ?? null,
             'name' => $request->name,
-            'email' => $request->kodept,
+            'email' => $request->email,
             'role' => $request->role,
             'password' => Hash::make($request->password),
         ];
-        User::insert($data);
 
-        return response()->json(['success' => true, 'message' => 'user berhasil dibuat']);
+        User::create($data);
+
+        return response()->json(['success' => true, 'message' => 'Pegawai berhasil dibuat']);
     }
 
-    public function edituserpt($id)
+    public function editpegawai(String $id)
     {
-        $role = ['pt'];
+        $role = ['pegawai'];
         $user = User::find($id);
-        $sp = Satuanpendidikan::where('npsn', $user->email)->get();
-        $data = [
-            'role' => $role,
-            'user' => $user,
-            'sp' => $sp,
-        ];
+        $jabatan = Jabatan::orderBy('jabatan')->get();
 
-        return view('admin.user.edit_pt', $data);
+        return view('user.edit-pegawai', compact('role', 'user', 'jabatan'));
     }
 
-    public function updateuserpt(Request $request)
+    public function updatepegawai(Request $request, String $id)
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
+            'email' => 'required|email|unique:users,email,'.$id,
         ], [
             'name.required' => 'Nama harus di isi.',
+            'email.required' => 'Email harus di isi.',
+            'email.email' => 'Email harus tidak valid.',
+            'email.unique' => 'Email sudah digunakan!'
         ]);
-
-        $validator->after(function ($validator) use ($request) {
-            if (! $request->kodept) {
-                $validator->errors()->add('kodept', 'PT harus dipilih!');
-            }
-        });
 
         if ($validator->fails()) {
             return response()->json([
@@ -356,13 +249,15 @@ class UserController extends Controller
             ], 200);
         }
         $data = [
+            'jabatan_id' => $request->jabatan ?? null,
             'name' => $request->name,
+            'email' => $request->email,
         ];
         if ($request->password) {
             $data['password'] = Hash::make($request->password);
         }
-        User::where('id', $request->id)->where('email', $request->kodept)->update($data);
+        User::where('id', $request->id)->where('email', $request->email)->update($data);
 
-        return response()->json(['success' => true, 'message' => 'user berhasil dibuat']);
+        return response()->json(['success' => true, 'message' => 'Pegawai berhasil diubah']);
     }
 }

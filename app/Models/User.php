@@ -18,11 +18,16 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
+        'jabatan_id',
+        'nidn',
         'name',
+        'phone',
         'email',
         'password',
+        'role',
+        'image',
+        'last_login',
     ];
-    protected $with = ['mahasiswa','dpl'];
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -42,26 +47,50 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    public function mahasiswa()
-    {
-        return $this->belongsTo(Mahasiswa::class,'email','email');
-    }
-
-    public function dpl()
-    {
-        return $this->belongsTo(Dpl::class,'email','email');
-    }
-
     public function hasRole($role)
     {
-        if ($role == 'dpl') {
-            return $this->dpl()->exists();
+        if ($role == 'supervisor') {
+            return $this->role == 'supervisor';
         }
 
-        if ($role == 'mahasiswa') {
-            return $this->mahasiswa()->exists();
+        if ($role == 'pegawai') {
+            return $this->role == 'pegawai';
         }
 
         return false;
+    }
+
+    public function jabatan () {
+        return $this->hasOne(Jabatan::class, 'id', 'jabatan_id');
+    }
+
+    public function kehadiran()
+    {
+        return $this->hasMany(Kehadiran::class, 'user_id', 'id');
+    }
+
+    /**
+     * Relasi ke tabel mentoring sebagai pegawai yang di-mentoring
+     */
+    public function mentoring()
+    {
+        return $this->hasOne(Mentoring::class, 'pegawai_id', 'id');
+    }
+
+    /**
+     * Relasi ke tabel mentoring sebagai supervisor/mentor
+     */
+    public function mentoringAsSupervisor()
+    {
+        return $this->hasMany(Mentoring::class, 'supervisor_id', 'id');
+    }
+
+    public function logHarian()
+    {
+        return $this->hasMany(LogHarian::class, 'user_id', 'id');
+    }
+
+    public function laporanBulanan () {
+        return $this->hasMany(LogBulanan::class, 'user_id', 'id');
     }
 }

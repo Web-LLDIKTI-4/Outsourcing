@@ -95,7 +95,7 @@
 
     <!-- / Sections:End -->
     <div class="modal fade" id="modalku" tabindex="-1" data-backdrop="static" data-keyboard="false" aria-labelledby="exampleModalLabel" aria-hidden="true">
-      <div class="modal-dialog" role="document">
+      <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title" id="exampleModalLabel">Modal title</h5>
@@ -127,7 +127,7 @@
                 </span>
               </a>
               <p class="footer-text footer-logo-description mb-6">
-                Program Magang LLDIKTI WIlayah IV adalah program untuk memberikan kesempatan kepada mahasiswa untuk memperoleh pengalaman kerja dan meningkatkan kompetensi sesuai bidang keilmuan.
+                Sistem presensi pegawai LLDIKTI WIlayah IV adalah ...
               <span class="text-warning"></span>
               </p>
             </div>
