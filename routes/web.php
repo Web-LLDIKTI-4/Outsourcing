@@ -57,11 +57,11 @@ use App\Http\Controllers\TugasakhirController;
 use Illuminate\Support\Facades\Route;
 
 // Route::get('login/createuser', [LoginController::class, 'createuser']);
-Route::put('saran/insert', [SaranController::class, 'insert']);
+// Route::put('saran/insert', [SaranController::class, 'insert']);
 
-Route::get('ptpeserta', [PtpesertaController::class, 'index']);
-Route::get('ptpeserta/listdata', [PtpesertaController::class, 'listdata'])->name('ptpeserta.listdata');
-Route::get('ptpeserta/listdataserver', [PtpesertaController::class, 'listdataserver'])->name('ptpeserta.listdataserver');
+// Route::get('ptpeserta', [PtpesertaController::class, 'index']);
+// Route::get('ptpeserta/listdata', [PtpesertaController::class, 'listdata'])->name('ptpeserta.listdata');
+// Route::get('ptpeserta/listdataserver', [PtpesertaController::class, 'listdataserver'])->name('ptpeserta.listdataserver');
 
 Route::middleware(['guest'])->group(function () {
     Route::get('/', function () {
@@ -83,8 +83,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::put('profile/update/{id}', [ProfileController::class, 'update'])->name('update');
 
     // Untuk Ubah Kata Sandi
-    Route::get('setting', [SettingController::class, 'index'])->name('setting');
-    Route::put('setting/update', [SettingController::class, 'update'])->name('setting.update');
+    // Route::get('setting', [SettingController::class, 'index'])->name('setting');
+    // Route::put('setting/update', [SettingController::class, 'update'])->name('setting.update');
 
     // Kehadiran
     Route::get('kehadiran', [LogKehadiranController::class, 'index'])->name('kehadiran.index');
