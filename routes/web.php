@@ -67,7 +67,7 @@ Route::middleware(['guest'])->group(function () {
     Route::get('/', function () {
         return view('login');
     });
-    Route::put('login', [LoginController::class, 'proseslogin']);
+    Route::post('login', [LoginController::class, 'proseslogin']);
     Route::get('login', [LoginController::class, 'index'])->name('login');
 });
 

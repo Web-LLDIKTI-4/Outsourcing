@@ -114,7 +114,7 @@
 
             <form id="formAuthentication" class="mb-5" action="{{ url('login') }}" method="POST">
               @csrf
-              @method('PUT')
+              @method('POST')
               <div class="form-floating form-floating-outline mb-5">
                 <input
                   type="text"
