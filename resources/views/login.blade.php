@@ -92,7 +92,7 @@
             
             <div class="card-body text-center mt-5">
               <div class="illustration-wrapper">
-                <img class="img-fluid" src="../../assets/images/illustrations-login.png" alt="Illustration" style="max-width: 280px;">
+                <img class="img-fluid" src="../../assets/images/illustrations.png" alt="Illustration" style="max-width: 280px;">
               </div>
               
               <h2 class="program-title">Sistem Presensi Pegawai <br /> Outsourcing <br /> LLDIKTI Wilayah IV</h2>
