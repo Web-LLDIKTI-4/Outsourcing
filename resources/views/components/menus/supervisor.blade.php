@@ -30,11 +30,6 @@
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link mega-dropdown-link d-flex align-items-center" href="{{ route('laporan-bulanan.index') }}">
-                <i class="menu-icon tf-icons ri-circle-line me-2"></i> Log Bulanan
-            </a>
-        </li>
-        <li class="nav-item">
             <a class="nav-link mega-dropdown-link d-flex align-items-center" href="{{ route('kehadiran.index') }}">
                 <i class="menu-icon tf-icons ri-circle-line me-2"></i> Kehadiran
             </a>
