@@ -194,7 +194,7 @@
                     @else
                         <a class="btn btn-sm btn-primary modalButton" href="#modalku" data-bs-toggle="modal" data-src="{{ route('kehadiran.addizin') }}" title="Laporan Izin"><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</a>
                     @endif
-                    <x-button class="btn-sm btn-success" modal="modalku" modalSrc="{{ route('log-harian.add') }}" title="Tambah Log Harian">
+                    <x-button class="btn-sm btn-success" modal="modalku" modalSrc="{{ route('log-harian.add') }}" title="Tambah Log Harian Pegawai">
                         <i class="ri-add-line me-3"></i> 
                         Tambah Log Harian Pegawai
                     </x-button>

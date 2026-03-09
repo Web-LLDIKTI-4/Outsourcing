@@ -146,7 +146,7 @@ class LogHarianController extends Controller
             if ($isPegawai) {
                 $datatable->addColumn('action', function ($row) {
                     return actionButtons(
-                        editButton(url('log-harian/edit/' . $row->id), 'Edit Log'),
+                        editButton(url('log-harian/edit/' . $row->id), 'Edit Log Harian Pegawai'),
                         deleteButton($row->id, 'log-harian/destroy/'.$row->id, 'dataTable', 'id')
                     );
                 });
