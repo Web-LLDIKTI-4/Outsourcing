@@ -38,12 +38,18 @@ class LogKehadiranController extends Controller
                                     ->whereHas('mentoring', function ($query) {
                                         $query->where('supervisor_id', Auth::user()->id);
                                     })
-                                    ->orderBy('user.name', 'asc')
-                                    ->orderBy('tanggal', 'desc')->get();
+                                    ->orderBy('tanggal', 'desc')->get()
+                                    ->sortBy(function($item) {
+                                        return strtolower($item->user->name ?? 'zzz');
+                                    })
+                                    ->values();
             } else {
                 $data = Kehadiran::with('user')
-                                    ->orderBy('user.name', 'asc')
-                                    ->orderBy('tanggal', 'desc')->get();
+                                    ->orderBy('tanggal', 'desc')->get()
+                                    ->sortBy(function($item) {
+                                        return strtolower($item->user->name ?? 'zzz');
+                                    })
+                                    ->values();
             }
 
             $datatable = Datatables::of($data)

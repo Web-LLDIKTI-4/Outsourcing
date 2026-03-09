@@ -33,7 +33,7 @@ class UserController extends Controller
     public function listdataserver(Request $request)
     {
         try {
-            $data = User::whereIn('role', ['supervisor', 'pegawai']);
+            $data = User::orderBy('name')->whereIn('role', ['supervisor', 'pegawai']);
 
             return DataTables::eloquent($data)
                 ->addIndexColumn()

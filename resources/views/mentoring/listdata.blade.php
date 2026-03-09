@@ -4,7 +4,7 @@
     :withSearch="true"
     :headers="[
         ['title' => 'No', 'attr' => 'width=\'1\'', 'priority' => 1],
-        ['title' => 'Nama', 'priority' => 2],
+        ['title' => 'Nama Pegawai', 'priority' => 2],
         ['title' => 'Email'],
         ['title' => 'Nomor Telepon'],
         ['title' => 'Aksi'],

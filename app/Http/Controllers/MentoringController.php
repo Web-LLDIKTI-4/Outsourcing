@@ -25,7 +25,10 @@ class MentoringController extends Controller
         if ($request->ajax()) {
             // Tampilkan data mentoring yang di-mentoring oleh user yang sedang login
             $data = Mentoring::with(['pegawai'])
-                ->where('supervisor_id', Auth::user()->id)
+                ->join('users', 'mentoring.pegawai_id', '=', 'users.id')
+                ->where('mentoring.supervisor_id', Auth::user()->id)
+                ->orderBy('users.name')
+                ->select('mentoring.*')
                 ->get();
 
             return Datatables::of($data)
@@ -58,6 +61,7 @@ class MentoringController extends Controller
             // Tampilkan user pegawai yang belum ada di mentoring (belum di-mentoring oleh siapapun)
             $data = User::where('role', 'pegawai')
                 ->whereDoesntHave('mentoring')
+                ->orderBy('name')
                 ->get();
 
             return Datatables::of($data)
