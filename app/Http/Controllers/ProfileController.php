@@ -136,12 +136,10 @@ class ProfileController extends Controller
         if (Auth::user()->role == "supervisor") {
             $validator = Validator::make($request->all(), [
                 'nama' => 'required',
-                'nidn' => 'required',
                 'email' => 'required|email',
                 'phone' => 'required',
             ], [
                 'nama.required' => 'Nama harus di isi.',
-                'nidn.required' => 'NIDN/NIP harus di isi.',
                 'email.required' => 'Email harus di isi.',
                 'email.email' => 'Format email tidak valid.',
                 'phone.required' => 'Nomor telepon harus di isi.',
@@ -192,7 +190,6 @@ class ProfileController extends Controller
         if (Auth::user()->role == 'supervisor') {
             $supervisorData = [
                 'tim_kerja_id' => $request->tim_kerja,
-                'nidn' => $request->nidn,
                 'name' => $request->nama,
                 'email' => $request->email,
                 'phone' => $request->phone,

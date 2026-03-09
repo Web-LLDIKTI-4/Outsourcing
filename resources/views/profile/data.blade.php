@@ -172,18 +172,12 @@
                           @method('PUT')
                           <!-- General information -->
                           <div class="row">
-                          <div class="col-md-6">
-                              <div class="form-group form-floating form-floating-outline mb-6">
-                                <input class="form-control" type="text" name="nama" value="{{ $user->name }}">
-                                <label class="form-control-label">Nama Lengkap</label>
-                              </div>
-                          </div>
-                          <div class="col-md-6">
-                              <div class="form-group form-floating form-floating-outline mb-6">
-                              <input class="form-control" type="text" name="nidn" value="{{ $user->nidn ?? ($dpl->nidn ?? '') }}">
-                              <label class="form-control-label">NIDN / NIP</label>
-                              </div>
-                          </div>
+                            <div class="col-md-6">
+                                <div class="form-group form-floating form-floating-outline mb-6">
+                                  <input class="form-control" type="text" name="nama" value="{{ $user->name }}">
+                                  <label class="form-control-label">Nama Lengkap</label>
+                                </div>
+                            </div>
                           </div>
                           <div class="row">
                             <div class="col">
