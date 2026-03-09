@@ -268,8 +268,15 @@ class LogKehadiranController extends Controller
     }
     
     public function export(){
-        $email = Auth::user()->email;
-        return Excel::download(new LogKehadiranExport($email), 'log_kehadiran.xlsx');
+        $role = Auth::user()->role;
+        
+        if ($role === 'pegawai') {
+            // Pegawai: export data sendiri dengan user_id
+            return Excel::download(new LogKehadiranExport(Auth::user()->id), 'log_kehadiran.xlsx');
+        }
+        
+        // Admin dan Supervisor: export semua data sesuai role (dihandle di export class)
+        return Excel::download(new LogKehadiranExport(), 'log_kehadiran.xlsx');
     }
 
     /**
