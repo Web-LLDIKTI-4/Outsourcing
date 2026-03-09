@@ -62,42 +62,40 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
                 }
             }
             
-            // Export data user tertentu
+            // Export data user tertentu - sort by tanggal ASC (chronological)
             $data = LogHarian::with(['user.jabatan'])
                 ->where('user_id', $this->userId)
-                ->orderBy('tanggal', 'desc')
+                ->orderBy('tanggal', 'asc')
                 ->get();
         } else {
-            // Jika tidak ada user_id, gunakan filter role seperti biasa
+            // Jika tidak ada user_id, export summary per user (bukan per log)
             // Filter berdasarkan role
             if ($role === 'admin') {
-                // Admin: tampilkan semua log harian
-                $data = LogHarian::with(['user.jabatan'])
-                    ->orderBy('tanggal', 'desc')
+                // Admin: tampilkan semua pegawai dengan jumlah log
+                $data = User::with('jabatan')
+                    ->where('role', 'pegawai')
+                    ->withCount('logHarian')
+                    ->orderBy('name', 'asc')
                     ->get();
             } elseif ($role === 'supervisor') {
-                // Supervisor: hanya log harian pegawai yang di-mentoring
+                // Supervisor: hanya pegawai yang di-mentoring
                 $pegawaiIds = Mentoring::where('supervisor_id', $currentUserId)
                     ->pluck('pegawai_id')
                     ->toArray();
                 
-                $data = LogHarian::with(['user.jabatan'])
-                    ->whereIn('user_id', $pegawaiIds)
-                    ->orderBy('tanggal', 'desc')
+                $data = User::with('jabatan')
+                    ->whereIn('id', $pegawaiIds)
+                    ->withCount('logHarian')
+                    ->orderBy('name', 'asc')
                     ->get();
             } else {
-                // Pegawai: hanya log harian milik sendiri
-                $data = LogHarian::with(['user.jabatan'])
-                    ->where('user_id', $currentUserId)
-                    ->orderBy('tanggal', 'desc')
+                // Pegawai: hanya data milik sendiri
+                $data = User::with('jabatan')
+                    ->where('id', $currentUserId)
+                    ->withCount('logHarian')
                     ->get();
             }
         }
-
-        // Hitung total log harian per user untuk ditampilkan di kolom jumlah
-        $this->userLogCounts = $data->groupBy('user_id')->map(function ($logs) {
-            return $logs->count();
-        })->toArray();
 
         return $data;
     }
@@ -157,12 +155,13 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
             ];
         }
 
-        // Jika tidak ada user_id (export semua), tampilkan dengan nama pegawai dan jumlah
+        // Jika tidak ada user_id (export semua), tampilkan summary per user
+        // $item adalah User model dengan log_harian_count
         return [
             $this->index,
-            $item->user->name ?? '-',
-            $item->user->jabatan->jabatan ?? '-',
-            $this->userLogCounts[$item->user_id] ?? 0,
+            $item->name ?? '-',
+            $item->jabatan->jabatan ?? '-',
+            $item->log_harian_count ?? 0,
         ];
     }
 
