@@ -1,4 +1,4 @@
-<form id="form-tambah" class="ajax-form" method="post" action="{{ route('log-harian.store') }}">
+<form class="ajax-form" method="post" action="{{ route('log-harian.store') }}">
     @csrf
     @method('POST')
     

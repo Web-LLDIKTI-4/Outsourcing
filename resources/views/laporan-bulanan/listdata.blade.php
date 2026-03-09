@@ -1,9 +1,9 @@
 <x-table 
-    tableId="laporan-bulanan-dataTable"
+    tableId="dataTable"
     :ajaxUrl="route('laporan-bulanan.listdataserver')"
     :withSearch="true"
     :headers="[
-        ['title' => 'No', 'attr' => 'width=\'1\'', 'priority' => 1],
+        ['title' => 'No', 'priority' => 1],
         ['title' => 'Tahun'],
         ['title' => 'Bulan'],
         ['title' => 'Tautan'],

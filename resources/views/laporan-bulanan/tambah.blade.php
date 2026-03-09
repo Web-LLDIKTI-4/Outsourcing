@@ -1,4 +1,4 @@
-<form class="ajax-form" method="post" action="{{ route('laporan-bulanan.store') }}" data-table="laporan-bulanan-dataTable">
+<form class="ajax-form" method="post" action="{{ route('laporan-bulanan.store') }}">
     @csrf
     @method('PUT')
 

@@ -1,4 +1,4 @@
-<form id="form-ubah" class="ajax-form" method="post" action="{{ route('log-harian.update', $data->id) }}">
+<form class="ajax-form" method="post" action="{{ route('log-harian.update', $data->id) }}">
     @csrf
     @method('PUT')
 

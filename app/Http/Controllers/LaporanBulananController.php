@@ -8,7 +8,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
 use App\Models\LogHarian;
-use App\Models\LogBulanan;
+use App\Models\Logbulanan;
 use Session;
 use DataTables;
 
@@ -25,7 +25,7 @@ class LaporanBulananController extends Controller
 
     public function add(Request $request)
     {
-        $isi = LogBulanan::where('user_id', Auth::user()->id)->where('tahun', $request->tahun)->where('bulan', $request->bulan)->first();
+        $isi = Logbulanan::where('user_id', Auth::user()->id)->where('tahun', $request->tahun)->where('bulan', $request->bulan)->first();
         $logharian = LogHarian::where('user_id', Auth::user()->id)
         ->whereYear('tanggal', $request->tahun)
         ->whereMonth('tanggal', $request->bulan)
@@ -63,7 +63,7 @@ class LaporanBulananController extends Controller
         if ($validator->fails()) {
             return response()->json(['success'=>false,'message'=>'Data gagal disimpan!','errors' => $validator->errors()], 200);
         }
-        $cekdata = LogBulanan::where("bulan", $request->bulan)
+        $cekdata = Logbulanan::where("bulan", $request->bulan)
         ->where("tahun", $request->tahun)
         ->where("user_id", Auth::user()->id)
         ->count(); // Menghitung jumlah baris yang ditemukan
@@ -78,20 +78,20 @@ class LaporanBulananController extends Controller
         
         if ($cekdata > 0) {
             // Lakukan update
-            LogBulanan::where("bulan", $request->bulan)
+            Logbulanan::where("bulan", $request->bulan)
                 ->where("tahun", $request->tahun)
                 ->where("user_id", Auth::user()->id)
                 ->update($data);
         } else {
             // Lakukan insert
-            LogBulanan::create($data);
+            Logbulanan::create($data);
         }
     
         //insert data dan tampilkan pesan
         return response()->json(['success'=>true,'message' => 'Log kegiatan bulanan berhasil disimpan'], 200);
     }
     public function destroy(String $id){
-        if (LogBulanan::where("id", $id)->where("user_id", Auth::user()->id)->delete()) {
+        if (Logbulanan::where("id", $id)->where("user_id", Auth::user()->id)->delete()) {
             return responseSuccess('Log kegiatan bulanan berhasil dihapus');
         } else {
             return responseError('Log kegiatan bulanan gagal dihapus');
@@ -104,11 +104,11 @@ class LaporanBulananController extends Controller
     }
 
     public function listdataserver(Request $request){
-        $data = [];
         if (Auth::user()->role == 'supervisor') {
-            $data = LogBulanan::where('user_id', Auth::user()->id)->orderBy('tahun', 'desc')->orderBy('bulan', 'desc')->get();
+            $data = Logbulanan::where('user_id', Auth::user()->id)->orderBy('tahun', 'desc')->orderBy('bulan', 'desc')->get();
+        } else {
+            $data = Logbulanan::orderBy('tahun', 'desc')->orderBy('bulan', 'desc')->get();
         }
-        $data = LogBulanan::orderBy('tahun', 'desc')->orderBy('bulan', 'desc')->get();
         
         return Datatables::of($data)
             ->addIndexColumn()
