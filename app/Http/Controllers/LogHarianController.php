@@ -54,8 +54,7 @@ class LogHarianController extends Controller
 
             // Sort by user name ASC, then by jabatan name ASC
             $users = $users->sortBy([
-                ['name', 'asc'],
-                ['jabatan.jabatan', 'asc']
+                ['name', 'asc']
             ])->values();
             
             // Sort collection by jabatan name
