@@ -52,7 +52,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('log-harian/listdataserver', [LogHarianController::class, 'listdataserver'])->name('log-harian.listdataserver');
     Route::get('log-harian/show/{id}', [LogHarianController::class, 'show'])->name('log-harian.show');
     Route::get('log-harian/showserver/{id}', [LogHarianController::class, 'showserver'])->name('log-harian.showserver');
-    Route::get('log-harian/export', [LogHarianController::class, 'export'])->name('log-harian.export');
+    Route::get('log-harian/export/{id?}', [LogHarianController::class, 'export'])->name('log-harian.export');
 
     // Logout
     Route::get('logout', [LoginController::class, 'logout'])->name('logout');

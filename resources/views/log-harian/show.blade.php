@@ -29,8 +29,8 @@
 
     <hr />
     <div>
-        <x-button class="btn-success mb-3 w-fit" route="{{ url('log-harian/export/' . $user->id) }}">
-            <i class="ri-file-excel-2-line me-3"></i> Export Data
+        <x-button class="btn-success mb-3 w-fit" route="{{ route('log-harian.export', ['id' => $user->id]) }}">
+            <i class="ri-file-excel-2-line me-3"></i> Export Data {{ $user->name }}
         </x-button>
     </div>
 </div>

@@ -265,8 +265,52 @@ class LogHarianController extends Controller
         return responseSuccess('Data berhasil dihapus');
     }
 
-    public function export()
+    /**
+     * Export log harian ke Excel
+     * 
+     * @param Request $request
+     * @param String|null $id User ID (opsional)
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     */
+    public function export(Request $request, String $id = null)
     {
-        return Excel::download(new LogHarianExport, 'logharian_pegawai.xlsx');
+        // Ambil user_id dari parameter route atau dari query string
+        $userId = $id ?? $request->query('user_id');
+        
+        if ($userId) {
+            // Validasi user exists
+            $user = User::find($userId);
+            
+            if (!$user) {
+                abort(404, 'User tidak ditemukan');
+            }
+            
+            // Validasi akses
+            $currentRole = auth()->user()->role;
+            $currentUserId = auth()->user()->id;
+            
+            if ($currentRole === 'pegawai' && $currentUserId != $userId) {
+                abort(403, 'Anda tidak memiliki akses untuk export data pegawai lain');
+            }
+            
+            if ($currentRole === 'supervisor') {
+                $isMentored = Mentoring::where('supervisor_id', $currentUserId)
+                    ->where('pegawai_id', $userId)
+                    ->exists();
+                
+                if (!$isMentored) {
+                    abort(403, 'Anda tidak memiliki akses untuk export data pegawai ini');
+                }
+            }
+            
+            // Generate filename dengan nama user
+            $filename = 'logharian_' . str_replace(' ', '_', strtolower($user->name)) . '_' . date('YmdHis') . '.xlsx';
+            
+            return Excel::download(new LogHarianExport($userId), $filename);
+        }
+        
+        // Export semua data sesuai role
+        $filename = 'logharian_' . date('YmdHis') . '.xlsx';
+        return Excel::download(new LogHarianExport(), $filename);
     }
 }

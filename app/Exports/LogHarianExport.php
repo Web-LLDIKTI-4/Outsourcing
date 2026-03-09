@@ -19,6 +19,18 @@ use Illuminate\Support\Facades\Auth;
 class LogHarianExport implements FromCollection, WithHeadings, WithMapping, WithStyles, ShouldAutoSize, WithEvents
 {
     private $index = 0;
+    private $userId;
+    private $userLogCounts = [];
+
+    /**
+     * Constructor untuk menerima userId (opsional)
+     * 
+     * @param int|null $userId
+     */
+    public function __construct($userId = null)
+    {
+        $this->userId = $userId;
+    }
 
     /**
     * @return \Illuminate\Support\Collection
@@ -26,31 +38,68 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
     public function collection()
     {
         $role = Auth::user()->role;
-        $userId = Auth::user()->id;
+        $currentUserId = Auth::user()->id;
 
-        // Filter berdasarkan role
-        if ($role === 'admin') {
-            // Admin: tampilkan semua log harian
-            return LogHarian::with(['user.jabatan'])
-                ->orderBy('tanggal', 'desc')
-                ->get();
-        } elseif ($role === 'supervisor') {
-            // Supervisor: hanya log harian pegawai yang di-mentoring
-            $pegawaiIds = Mentoring::where('supervisor_id', $userId)
-                ->pluck('pegawai_id')
-                ->toArray();
+        $data = collect([]);
+
+        // Jika user_id dikirim, export hanya untuk user tersebut
+        if ($this->userId) {
+            // Validasi akses: pastikan user berhak mengakses data user_id yang diminta
+            if ($role === 'pegawai' && $currentUserId != $this->userId) {
+                // Pegawai tidak bisa export data pegawai lain
+                return collect([]);
+            }
             
-            return LogHarian::with(['user.jabatan'])
-                ->whereIn('user_id', $pegawaiIds)
+            if ($role === 'supervisor') {
+                // Supervisor hanya bisa export data pegawai yang di-mentoring
+                $pegawaiIds = Mentoring::where('supervisor_id', $currentUserId)
+                    ->pluck('pegawai_id')
+                    ->toArray();
+                
+                if (!in_array($this->userId, $pegawaiIds)) {
+                    // User_id bukan pegawai yang di-mentoring
+                    return collect([]);
+                }
+            }
+            
+            // Export data user tertentu
+            $data = LogHarian::with(['user.jabatan'])
+                ->where('user_id', $this->userId)
                 ->orderBy('tanggal', 'desc')
                 ->get();
         } else {
-            // Pegawai: hanya log harian milik sendiri
-            return LogHarian::with(['user.jabatan'])
-                ->where('user_id', $userId)
-                ->orderBy('tanggal', 'desc')
-                ->get();
+            // Jika tidak ada user_id, gunakan filter role seperti biasa
+            // Filter berdasarkan role
+            if ($role === 'admin') {
+                // Admin: tampilkan semua log harian
+                $data = LogHarian::with(['user.jabatan'])
+                    ->orderBy('tanggal', 'desc')
+                    ->get();
+            } elseif ($role === 'supervisor') {
+                // Supervisor: hanya log harian pegawai yang di-mentoring
+                $pegawaiIds = Mentoring::where('supervisor_id', $currentUserId)
+                    ->pluck('pegawai_id')
+                    ->toArray();
+                
+                $data = LogHarian::with(['user.jabatan'])
+                    ->whereIn('user_id', $pegawaiIds)
+                    ->orderBy('tanggal', 'desc')
+                    ->get();
+            } else {
+                // Pegawai: hanya log harian milik sendiri
+                $data = LogHarian::with(['user.jabatan'])
+                    ->where('user_id', $currentUserId)
+                    ->orderBy('tanggal', 'desc')
+                    ->get();
+            }
         }
+
+        // Hitung total log harian per user untuk ditampilkan di kolom jumlah
+        $this->userLogCounts = $data->groupBy('user_id')->map(function ($logs) {
+            return $logs->count();
+        })->toArray();
+
+        return $data;
     }
 
     /**
@@ -60,24 +109,26 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
      */
     public function headings(): array
     {
-        if (in_array(Auth::user()->role, ['admin', 'supervisor'])) {
+        // Jika ada user_id (export untuk user tertentu), tampilkan format sederhana
+        if ($this->userId) {
             return [
                 'No',
                 'Tanggal',
-                'Nama Pegawai',
-                'Jabatan',
                 'Volume',
                 'Satuan',
                 'Deskripsi',
             ];
         }
 
+        // Jika tidak ada user_id (export semua), tampilkan dengan nama pegawai dan jumlah
         return [
             'No',
             'Tanggal',
+            'Nama Pegawai',
+            'Jabatan',
             'Volume',
             'Satuan',
-            'Deskripsi',
+            'Jumlah',
         ];
     }
 
@@ -91,26 +142,26 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
     {
         $this->index++; // Increment index setiap kali map dipanggil
         
-        // Jika role admin atau supervisor, tampilkan kolom lengkap dengan nama pegawai
-        if (in_array(Auth::user()->role, ['admin', 'supervisor'])) {
+        // Jika ada user_id (export untuk user tertentu), tampilkan format sederhana
+        if ($this->userId) {
             return [
                 $this->index,
                 $item->tanggal,
-                $item->user->name ?? '-',
-                $item->user->jabatan->jabatan ?? '-',
                 $item->volume,
                 $item->satuan,
                 $item->deskripsi,
             ];
         }
 
-        // Untuk pegawai, hanya tampilkan tanggal, volume, satuan, deskripsi
+        // Jika tidak ada user_id (export semua), tampilkan dengan nama pegawai dan jumlah
         return [
             $this->index,
             $item->tanggal,
+            $item->user->name ?? '-',
+            $item->user->jabatan->jabatan ?? '-',
             $item->volume,
             $item->satuan,
-            $item->deskripsi,
+            $this->userLogCounts[$item->user_id] ?? 0,
         ];
     }
 
