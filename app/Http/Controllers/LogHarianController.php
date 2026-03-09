@@ -56,11 +56,6 @@ class LogHarianController extends Controller
             $users = $users->sortBy([
                 ['name', 'asc']
             ])->values();
-            
-            // Sort collection by jabatan name
-            $users = $users->sortBy(function ($user) {
-                return strtolower($user->jabatan->jabatan ?? '');
-            })->values();
 
             return DataTables::of($users)
                 ->addIndexColumn()
