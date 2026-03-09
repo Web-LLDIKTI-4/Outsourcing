@@ -17,11 +17,16 @@ use Illuminate\Support\Facades\Auth;
 class LogKehadiranExport implements FromCollection, WithHeadings, WithMapping, WithStyles, ShouldAutoSize, WithEvents
 {
     private $index = 0;
-    private $email;
+    private $userId;
 
-    public function __construct($email = null)
+    /**
+     * Constructor untuk menerima userId (opsional)
+     * 
+     * @param int|null $userId
+     */
+    public function __construct($userId = null)
     {
-        $this->email = $email;
+        $this->userId = $userId;
     }
 
     /**
@@ -32,8 +37,36 @@ class LogKehadiranExport implements FromCollection, WithHeadings, WithMapping, W
     public function collection()
     {
         $role = Auth::user()->role;
-        $userId = Auth::user()->id;
+        $currentUserId = Auth::user()->id;
 
+        // Jika user_id dikirim, export hanya untuk user tersebut
+        if ($this->userId) {
+            // Validasi akses: pastikan user berhak mengakses data user_id yang diminta
+            if ($role === 'pegawai' && $currentUserId != $this->userId) {
+                // Pegawai tidak bisa export data pegawai lain
+                return collect([]);
+            }
+            
+            if ($role === 'supervisor') {
+                // Supervisor hanya bisa export data pegawai yang di-mentoring
+                $pegawaiIds = Mentoring::where('supervisor_id', $currentUserId)
+                    ->pluck('pegawai_id')
+                    ->toArray();
+                
+                if (!in_array($this->userId, $pegawaiIds)) {
+                    // User_id bukan pegawai yang di-mentoring
+                    return collect([]);
+                }
+            }
+            
+            // Export data user tertentu
+            return Kehadiran::with('user')
+                ->where('user_id', $this->userId)
+                ->orderBy('tanggal', 'desc')
+                ->get();
+        }
+
+        // Jika tidak ada user_id, gunakan filter role seperti biasa
         // Filter berdasarkan role
         if ($role === 'admin') {
             // Admin: tampilkan semua kehadiran
@@ -41,14 +74,14 @@ class LogKehadiranExport implements FromCollection, WithHeadings, WithMapping, W
         } elseif ($role === 'supervisor') {
             // Supervisor: hanya kehadiran pegawai yang di-mentoring
             return Kehadiran::with(['user', 'mentoring'])
-                ->whereHas('mentoring', function ($query) use ($userId) {
-                    $query->where('supervisor_id', $userId);
+                ->whereHas('mentoring', function ($query) use ($currentUserId) {
+                    $query->where('supervisor_id', $currentUserId);
                 })
                 ->orderBy('tanggal', 'desc')->get();
         } else {
             // Pegawai: hanya kehadiran milik sendiri
             return Kehadiran::with('user')
-                ->where('user_id', $userId)
+                ->where('user_id', $currentUserId)
                 ->orderBy('tanggal', 'desc')->get();
         }
     }
@@ -60,20 +93,22 @@ class LogKehadiranExport implements FromCollection, WithHeadings, WithMapping, W
      */
     public function headings(): array
     {
-        if (in_array(Auth::user()->role, ['admin', 'supervisor'])) {
+        // Jika ada user_id (export untuk user tertentu), tampilkan format sederhana
+        if ($this->userId) {
             return [
                 'No',
                 'Tanggal',
-                'Nama Pegawai',
                 'Status',
                 'Jam Masuk',
                 'Jam Pulang',
             ];
         }
 
+        // Jika tidak ada user_id (export semua), tampilkan dengan nama pegawai
         return [
             'No',
             'Tanggal',
+            'Nama Pegawai',
             'Status',
             'Jam Masuk',
             'Jam Pulang',
@@ -97,22 +132,22 @@ class LogKehadiranExport implements FromCollection, WithHeadings, WithMapping, W
         // Format status
         $status = ucfirst($item->status ?? '-');
         
-        // Jika role admin atau supervisor, tampilkan kolom lengkap dengan nama pegawai
-        if (in_array(Auth::user()->role, ['admin', 'supervisor'])) {
+        // Jika ada user_id (export untuk user tertentu), tampilkan format sederhana
+        if ($this->userId) {
             return [
                 $this->index,
                 date("d-m-Y", strtotime($item->tanggal)),
-                $item->user->name ?? '-',
                 $status,
                 $waktuMasuk,
                 $waktuPulang,
             ];
         }
 
-        // Untuk pegawai, tidak tampilkan nama
+        // Jika tidak ada user_id (export semua), tampilkan dengan nama pegawai
         return [
             $this->index,
             date("d-m-Y", strtotime($item->tanggal)),
+            $item->user->name ?? '-',
             $status,
             $waktuMasuk,
             $waktuPulang,
