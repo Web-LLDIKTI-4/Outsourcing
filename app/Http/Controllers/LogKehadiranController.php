@@ -38,9 +38,12 @@ class LogKehadiranController extends Controller
                                     ->whereHas('mentoring', function ($query) {
                                         $query->where('supervisor_id', Auth::user()->id);
                                     })
+                                    ->orderBy('user.name', 'asc')
                                     ->orderBy('tanggal', 'desc')->get();
             } else {
-                $data = Kehadiran::with('user')->orderBy('tanggal', 'desc')->get();
+                $data = Kehadiran::with('user')
+                                    ->orderBy('user.name', 'asc')
+                                    ->orderBy('tanggal', 'desc')->get();
             }
 
             $datatable = Datatables::of($data)
@@ -95,7 +98,7 @@ class LogKehadiranController extends Controller
         $officeLatitude = -6.8992448;
         $officeLongitude = 107.6377182;
         
-        $maxDistance = 400; // Maksimal jarak dalam meter
+        $maxDistance = 80000; // Maksimal jarak dalam meter
 
         $validator = Validator::make($request->all(), [
             'latitude' => 'required|numeric',

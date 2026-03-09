@@ -9,7 +9,7 @@
     <ul class="nav flex-column">
         <li class="nav-item">
             <a class="nav-link mega-dropdown-link d-flex align-items-center" href="{{ route('mentoring.index') }}">
-                <i class="menu-icon tf-icons ri-circle-line me-2"></i> Kelola Mentoring
+                <i class="menu-icon tf-icons ri-circle-line me-2"></i> Kelola Pegawai
             </a>
         </li>
     </ul>
@@ -27,6 +27,11 @@
         <li class="nav-item">
             <a class="nav-link mega-dropdown-link d-flex align-items-center" href="{{ route('log-harian.index') }}">
                 <i class="menu-icon tf-icons ri-circle-line me-2"></i> Log Harian Pegawai
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link mega-dropdown-link d-flex align-items-center" href="{{ route('laporan-bulanan.index') }}">
+                <i class="menu-icon tf-icons ri-circle-line me-2"></i> Log Bulanan
             </a>
         </li>
         <li class="nav-item">

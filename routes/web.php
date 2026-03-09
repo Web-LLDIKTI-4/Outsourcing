@@ -19,6 +19,7 @@ use App\Http\Controllers\LogKehadiranController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\MentoringController;
 use App\Http\Controllers\LogHarianController;
+use App\Http\Controllers\LaporanBulananController;
 use App\Http\Controllers\LoginController;
 
 Route::middleware(['guest'])->group(function () {
@@ -53,6 +54,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('log-harian/show/{id}', [LogHarianController::class, 'show'])->name('log-harian.show');
     Route::get('log-harian/showserver/{id}', [LogHarianController::class, 'showserver'])->name('log-harian.showserver');
     Route::get('log-harian/export/{id?}', [LogHarianController::class, 'export'])->name('log-harian.export');
+
+    // Log Bulanan
+    Route::get('laporan-bulanan', [LaporanBulananController::class, 'index'])->name('laporan-bulanan.index');
+    Route::get('laporan-bulanan/listdata', [LaporanBulananController::class, 'listdata'])->name('laporan-bulanan.listdata');
+    Route::get('laporan-bulanan/listdataserver', [LaporanBulananController::class, 'listdataserver'])->name('laporan-bulanan.listdataserver');
 
     // Logout
     Route::get('logout', [LoginController::class, 'logout'])->name('logout');
@@ -100,6 +106,10 @@ Route::middleware(['auth', 'role:supervisor'])->group(function () {
     Route::get('mentoring/addserver', [MentoringController::class, 'addserver'])->name('mentoring.addserver');
     Route::put('mentoring/store', [MentoringController::class, 'store'])->name('mentoring.store');
     Route::delete('mentoring/destroy/{id}', [MentoringController::class, 'destroy'])->name('mentoring.destroy');
+
+    Route::get('laporan-bulanan/add', [LaporanBulananController::class, 'add'])->name('laporan-bulanan.add');
+    Route::put('laporan-bulanan/store', [LaporanBulananController::class, 'store'])->name('laporan-bulanan.store');
+    Route::delete('laporan-bulanan/destroy/{id}', [LaporanBulananController::class, 'destroy'])->name('laporan-bulanan.destroy');
 });
 
 Route::middleware(['auth', 'role:pegawai'])->group(function () {

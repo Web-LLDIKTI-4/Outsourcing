@@ -33,23 +33,29 @@ class LogHarianController extends Controller
         if ($request->ajax()) {
             $role = auth()->user()->role;
             $userId = auth()->user()->id;
+            $query = User::with('jabatan')->where('role', 'pegawai');
 
             if ($role === 'admin') {
                 // Admin: tampilkan semua pegawai
-                $users = User::where('role', 'pegawai')->get();
+                $users = $query->get();
             } else if ($role === 'supervisor') {
                 // Supervisor: tampilkan hanya pegawai yang di-mentoring
                 $pegawaiIds = Mentoring::where('supervisor_id', $userId)
                     ->pluck('pegawai_id')
                     ->toArray();
-                $users = User::whereIn('id', $pegawaiIds)->get();
+                $users = $query->whereIn('id', $pegawaiIds)->get();
             } else if ($role === 'pegawai') {
                 // Pegawai: tampilkan hanya data milik sendiri
-                $users = User::where('id', $userId)->get();
+                $users = $query->where('id', $userId)->get();
             } else {
                 // Role lain: kosongkan data
                 $users = collect([]);
             }
+            
+            // Sort collection by jabatan name
+            $users = $users->sortBy(function ($user) {
+                return strtolower($user->jabatan->jabatan ?? '');
+            })->values();
 
             return DataTables::of($users)
                 ->addIndexColumn()

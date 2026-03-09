@@ -89,4 +89,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(LogHarian::class, 'user_id', 'id');
     }
+
+    public function laporanBulanan()
+    {
+        return $this->hasMany(LaporanBulanan::class, 'user_id', 'id');
+    }
 }

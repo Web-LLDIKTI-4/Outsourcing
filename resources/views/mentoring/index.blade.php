@@ -3,7 +3,7 @@
 
 <x-header-page 
     title="Mentoring Pegawai" 
-    subtitle="Daftar Mentoring Pegawai"
+    subtitle="Daftar Pegawai"
 />
 
 <div class="card">
@@ -11,9 +11,9 @@
         <x-button 
             modal="modalku" 
             modalSrc="{{ route('mentoring.add') }}" 
-            title="Tambah Mentor / Pegawai"
+            title="Tambah Pegawai"
             icon="ri-add-line me-1"
-        >Tambah Mentor / Pegawai</x-button>
+        >Tambah Pegawai</x-button>
     </div>
     <x-loading />
 </div>
