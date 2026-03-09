@@ -38,7 +38,7 @@
             @if (Auth::user()->role == 'supervisor')
                 <button type="button" id="btn-tambah-laporan" class="btn btn-primary" title="Tambah Laporan Bulanan Mentor">
                     <i class="ri-add-line me-2"></i>
-                    Tambah / Edit Laporan Bulanan Mentor
+                    Tambah / Edit Laporan Bulanan
                 </button>
             @endif
         </div>

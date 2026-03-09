@@ -53,7 +53,7 @@
                     <div class="d-flex align-items-center mb-6">
                         <div class="avatar">
                             <div class="avatar-initial bg-label-{{ Auth::user()->role == 'supervisor' ? ($sudahIsiLaporanBulanIni ? 'success' : 'warning') : 'info' }} rounded">
-                            <i class="ri-file-chart-line ri-24px"></i>
+                                <i class="ri-file-chart-line ri-24px"></i>
                             </div>
                         </div>
                         <div class="ms-3 d-flex flex-column">
@@ -194,6 +194,10 @@
                     @else
                         <a class="btn btn-sm btn-primary modalButton" href="#modalku" data-bs-toggle="modal" data-src="{{ route('kehadiran.addizin') }}" title="Laporan Izin"><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</a>
                     @endif
+                    <x-button class="btn-sm btn-primary" modal="modalku" modalSrc="{{ route('log-harian.add') }}" title="Tambah Log Harian">
+                        <i class="ri-add-line me-3"></i> 
+                        Tambah Log Harian Pegawai
+                    </x-button>
                     
                     <div class="divider">
                         <div class="divider-text"><h4><i class="ri-calendar-todo-line"></i> {{ date("Y-m-d") }}</h4></div>

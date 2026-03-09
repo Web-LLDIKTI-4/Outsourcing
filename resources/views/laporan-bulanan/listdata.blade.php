@@ -4,7 +4,7 @@
     :withSearch="true"
     :headers="array_merge(
         [['title' => 'No', 'priority' => 1]],
-        auth()->user()->role === 'admin' ? [['title' => 'Nama Pegawai']] : [],
+        auth()->user()->role === 'admin' ? [['title' => 'Nama Supervisor']] : [],
         [
             ['title' => 'Bulan'],
             ['title' => 'Tahun'],
@@ -14,7 +14,7 @@
     )"
     :columns="array_merge(
         [['data' => 'DT_RowIndex', 'name' => 'DT_RowIndex', 'orderable' => false, 'searchable' => false]],
-        auth()->user()->role === 'admin' ? [['data' => 'nama', 'name' => 'nama']] : [],
+        auth()->user()->role === 'admin' ? [['data' => 'nama_supervisor', 'name' => 'nama_supervisor']] : [],
         [
             ['data' => 'bulan', 'name' => 'bulan'],
             ['data' => 'tahun', 'name' => 'tahun'],

@@ -141,7 +141,7 @@ class LaporanBulananController extends Controller
         
         return Datatables::of($data)
             ->addIndexColumn()
-            ->addColumn('nama', function($row){
+            ->addColumn('nama_supervisor', function($row){
                 return $row->user->name ?? '-';
             })
             ->addColumn('bulan', function($row){
@@ -151,7 +151,7 @@ class LaporanBulananController extends Controller
                 return $row->tahun ? $row->tahun : '-';
             })
             ->addColumn('deskripsi', function($row){
-                return $row->deskripsi ? formatText($row->deskripsi) . '<br/> <br/>' . $row->tautan : '-';
+                return $row->deskripsi ? formatText($row->deskripsi) . '<br/> <br/>' . '<a href="' . $row->tautan . '" target="_blank">'. $row->tautan .'</a>' : '-';
             })
             ->addColumn('action', function($row){
                 $actionBtn = actionButtons(
