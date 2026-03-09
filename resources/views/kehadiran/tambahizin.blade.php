@@ -16,9 +16,9 @@
         </select>
         <label>Status Izin</label>
     </div>
-    <div class="form-group form-floating form-floating-outline mb-6">
-        <textarea name="keterangan" class="form-control"></textarea>
+    <div class="form-group form-floating-outline mb-6">
         <label>Keterangan</label>
+        <textarea name="keterangan" class="form-control" rows="10"></textarea>
     </div>
     <hr>
     <x-button type="submit" id="btnSubmit_form-tambahizin" class="btn-primary">

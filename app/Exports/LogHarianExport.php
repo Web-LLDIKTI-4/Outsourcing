@@ -114,6 +114,7 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
             return [
                 'No',
                 'Tanggal',
+                'Nama Pegawai',
                 'Deskripsi',
                 'Volume',
                 'Satuan',
@@ -123,11 +124,8 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
         // Jika tidak ada user_id (export semua), tampilkan dengan nama pegawai dan jumlah
         return [
             'No',
-            'Tanggal',
             'Nama Pegawai',
             'Jabatan',
-            'Volume',
-            'Satuan',
             'Jumlah',
         ];
     }
@@ -152,6 +150,7 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
             return [
                 $this->index,
                 $item->tanggal,
+                $item->user->name ?? '-',
                 $deskripsi,
                 $item->volume,
                 $item->satuan,
@@ -161,11 +160,8 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
         // Jika tidak ada user_id (export semua), tampilkan dengan nama pegawai dan jumlah
         return [
             $this->index,
-            $item->tanggal,
             $item->user->name ?? '-',
             $item->user->jabatan->jabatan ?? '-',
-            $item->volume,
-            $item->satuan,
             $this->userLogCounts[$item->user_id] ?? 0,
         ];
     }
