@@ -1,5 +1,4 @@
 <x-table 
-    tableId="dataTable-user"
     :ajaxUrl="route('user.listdataserver')"
     :withSearch="true"
     :headers="[

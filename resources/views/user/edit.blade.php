@@ -1,4 +1,4 @@
-<form method="post" action="{{ route('user.update', $data->id) }}" class="ajax-form" data-table="dataTable-user">
+<form method="post" action="{{ route('user.update', $data->id) }}" class="ajax-form">
     @csrf
     @method('PUT')
     <input type="hidden" name="id" value="{{ $data->id }}">

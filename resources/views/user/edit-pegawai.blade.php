@@ -1,4 +1,4 @@
-<form method="post" action="{{ route('pegawai.update', $user->id) }}" class="ajax-form" data-table="dataTable-user">
+<form method="post" action="{{ route('pegawai.update', $user->id) }}" class="ajax-form">
     @csrf
     @method('PUT')
     <div class="row">   

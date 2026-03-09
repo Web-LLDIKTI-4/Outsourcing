@@ -128,7 +128,7 @@
               </a>
               <p class="footer-text footer-logo-description mb-6">
                 Sistem Presensi dan Kinerja Harian Pegawai adalah aplikasi yang digunakan untuk mencatat kehadiran pegawai serta mendokumentasikan
-                aktivitas, tugas, dan cpaian kerja harian secara terintegrasi, tertib, dan akuntabel.
+                aktivitas, tugas, dan capaian kerja harian secara terintegrasi, tertib, dan akuntabel.
               <span class="text-warning"></span>
               </p>
             </div>
@@ -139,22 +139,11 @@
                   <a href="https://lldikti4.kemdikbud.go.id" target="_blank" class="footer-link">Laman LLDIKTI IV</a>
                 </li>
                 <li class="mb-4">
-                  <a href="https://majalah.lldikti4.id" target="_blank" class="footer-link">Majalah</a>
+                  <a href="https://ult.lldikti4.id" target="_blank" class="footer-link">Laman ULT</a>
                 </li>
                 <li class="mb-4">
-                  <a href="https://jurnal.lldikti4.or.id" target="_blank" class="footer-link">Jurnal</a>
+                  <a href="https://empat.lldikti4.id" target="_blank" class="footer-link">Laman EMPAT</a>
                 </li>
-                <!--
-                <li class="mb-4">
-                  <a href="https://mbkm.lldikti4.id" target="_blank" class="footer-link">MBKM LLDIKTI IV 2023</a>
-                </li>
-                <li class="mb-4">
-                  <a href="https://pusatinformasi.kampusmerdeka.kemdikbud.go.id" target="_blank" class="footer-link">Pusat Informasi Kampus Merdeka</a>
-                </li>
-                <li class="mb-4">
-                  <a href="https://kampusmerdeka.kemdikbud.go.id/" target="_blank" class="footer-link">Kampus Merdeka</a>
-                </li>
--->
               </ul>
             </div>
             <div class="col">
@@ -214,6 +203,12 @@
     <!-- Page JS -->
     <script src="../../assets/js/front-page-landing.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-bs5.min.js"></script>
+    
+    <!-- ApexCharts -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    
+    <!-- Dynamic Scripts Stack -->
+    @stack('scripts')
   </body>
 
   <script type="text/javascript">  

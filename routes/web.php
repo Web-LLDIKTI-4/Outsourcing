@@ -19,7 +19,6 @@ use App\Http\Controllers\LogKehadiranController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\MentoringController;
 use App\Http\Controllers\LogHarianController;
-use App\Http\Controllers\LaporanBulananController;
 use App\Http\Controllers\LoginController;
 
 Route::middleware(['guest'])->group(function () {

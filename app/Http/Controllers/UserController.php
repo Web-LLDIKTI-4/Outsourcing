@@ -156,6 +156,7 @@ class UserController extends Controller
 
         $data = [
             'name' => $request->name,
+            'email' => $request->email,
             'role' => $request->role,
         ];
 
@@ -256,7 +257,7 @@ class UserController extends Controller
         if ($request->password) {
             $data['password'] = Hash::make($request->password);
         }
-        User::where('id', $request->id)->where('email', $request->email)->update($data);
+        User::where('id', $id)->update($data);
 
         return response()->json(['success' => true, 'message' => 'Pegawai berhasil diubah']);
     }

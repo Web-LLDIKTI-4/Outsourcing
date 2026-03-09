@@ -60,7 +60,7 @@ class LogHarianController extends Controller
                     return $row->email;
                 })
                 ->addColumn('jabatan', function ($row) {
-                    return $row->jabatan ?? '-';
+                    return $row->jabatan->jabatan ?? '-';
                 })
                 ->addColumn('jumlah_log', function ($row) {
                     $log_count = LogHarian::where('user_id', $row->id)

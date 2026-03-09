@@ -14,11 +14,15 @@
         :headers="array_merge([
             ['title' => 'No', 'priority' => 1],
             ['title' => 'Tanggal', 'attr' => 'width=200', 'priority' => 2],
+            ['title' => 'Volume', 'attr' => 'width=300'],
+            ['title' => 'Satuan', 'attr' => 'width=300'],
             ['title' => 'Deskripsi'],
         ], Auth::user()->role === 'pegawai' ? [['title' => 'Aksi', 'attr' => 'width=100']] : [])"
         :columns="array_merge([
             ['data' => 'DT_RowIndex', 'name' => 'DT_RowIndex', 'orderable' => false, 'searchable' => false],
             ['data' => 'tanggal', 'name' => 'tanggal', 'className' => 'text-center'],
+            ['data' => 'volume', 'name' => 'volume'],
+            ['data' => 'satuan', 'name' => 'satuan'],
             ['data' => 'deskripsi', 'name' => 'deskripsi'],
         ], Auth::user()->role === 'pegawai' ? [['data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center']] : [])"
     />

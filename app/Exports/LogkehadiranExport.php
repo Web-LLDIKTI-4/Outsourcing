@@ -3,7 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Kehadiran;
-use App\Models\Dplmentoring;
+use App\Models\Mentoring;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -31,18 +31,25 @@ class LogKehadiranExport implements FromCollection, WithHeadings, WithMapping, W
      */
     public function collection()
     {
-        // Jika email diberikan, filter berdasarkan email tersebut (untuk mahasiswa)
-        if (Auth::check() && Auth::user()->role == 'pegawai') {
-            return Kehadiran::where("user_id", Auth::user()->id)
-                        ->orderBy('tanggal', 'desc')->get();
-        } elseif (Auth::check() && Auth::user()->role == 'supervisor') {
-            return Kehadiran::with('mentoring')
-                        ->whereHas('mentoring', function ($query) {
-                            $query->where('supervisor_id', Auth::user()->id);
-                        })
-                        ->orderBy('tanggal', 'desc')->get();
+        $role = Auth::user()->role;
+        $userId = Auth::user()->id;
+
+        // Filter berdasarkan role
+        if ($role === 'admin') {
+            // Admin: tampilkan semua kehadiran
+            return Kehadiran::with('user')->orderBy('tanggal', 'desc')->get();
+        } elseif ($role === 'supervisor') {
+            // Supervisor: hanya kehadiran pegawai yang di-mentoring
+            return Kehadiran::with(['user', 'mentoring'])
+                ->whereHas('mentoring', function ($query) use ($userId) {
+                    $query->where('supervisor_id', $userId);
+                })
+                ->orderBy('tanggal', 'desc')->get();
         } else {
-            return Kehadiran::orderBy('tanggal', 'desc')->get();
+            // Pegawai: hanya kehadiran milik sendiri
+            return Kehadiran::with('user')
+                ->where('user_id', $userId)
+                ->orderBy('tanggal', 'desc')->get();
         }
     }
 
@@ -53,11 +60,21 @@ class LogKehadiranExport implements FromCollection, WithHeadings, WithMapping, W
      */
     public function headings(): array
     {
+        if (in_array(Auth::user()->role, ['admin', 'supervisor'])) {
+            return [
+                'No',
+                'Tanggal',
+                'Nama Pegawai',
+                'Status',
+                'Jam Masuk',
+                'Jam Pulang',
+            ];
+        }
+
         return [
             'No',
             'Tanggal',
-            'Nama Mahasiswa',
-            'Perguruan Tinggi',
+            'Status',
             'Jam Masuk',
             'Jam Pulang',
         ];
@@ -72,13 +89,33 @@ class LogKehadiranExport implements FromCollection, WithHeadings, WithMapping, W
     public function map($item): array
     {
         $this->index++; // Increment index setiap kali map dipanggil
+        
+        // Format waktu
+        $waktuMasuk = $item->waktu_masuk ? date("H:i:s", strtotime($item->waktu_masuk)) : '-';
+        $waktuPulang = $item->waktu_pulang ? date("H:i:s", strtotime($item->waktu_pulang)) : '-';
+        
+        // Format status
+        $status = ucfirst($item->status ?? '-');
+        
+        // Jika role admin atau supervisor, tampilkan kolom lengkap dengan nama pegawai
+        if (in_array(Auth::user()->role, ['admin', 'supervisor'])) {
+            return [
+                $this->index,
+                date("d-m-Y", strtotime($item->tanggal)),
+                $item->user->name ?? '-',
+                $status,
+                $waktuMasuk,
+                $waktuPulang,
+            ];
+        }
+
+        // Untuk pegawai, tidak tampilkan nama
         return [
             $this->index,
-            $item->tanggal,
-            $item->mahasiswa->nama ?? '-',
-            $item->mahasiswa->sp->nm_lemb ?? '-',
-            $item->waktu_masuk,
-            $item->waktu_pulang,
+            date("d-m-Y", strtotime($item->tanggal)),
+            $status,
+            $waktuMasuk,
+            $waktuPulang,
         ];
     }
 
