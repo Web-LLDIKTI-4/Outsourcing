@@ -127,6 +127,12 @@ class LogHarianController extends Controller
                 ->addColumn('tanggal', function ($row) {
                     return \Carbon\Carbon::parse($row->tanggal)->format('Y-m-d');
                 })
+                ->addColumn('volume', function ($row) {
+                    return formatText($row->volume);
+                })
+                ->addColumn('satuan', function ($row) {
+                    return formatText($row->satuan);
+                })
                 ->addColumn('deskripsi', function ($row) {
                     return formatText($row->deskripsi);
                 });
@@ -135,7 +141,7 @@ class LogHarianController extends Controller
                 $datatable->addColumn('action', function ($row) {
                     return actionButtons(
                         editButton(url('log-harian/edit/' . $row->id), 'Edit Log'),
-                        deleteButton($row->id, 'log-harian/destroy', 'dataTable', 'id')
+                        deleteButton($row->id, 'log-harian/destroy/'.$row->id, 'dataTable', 'id')
                     );
                 });
                 $datatable->rawColumns(['deskripsi', 'action']);

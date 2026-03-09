@@ -127,7 +127,8 @@
                 </span>
               </a>
               <p class="footer-text footer-logo-description mb-6">
-                Sistem presensi pegawai LLDIKTI WIlayah IV adalah ...
+                Sistem Presensi dan laporan Harian Pegawai adalah aplikasi yang digunakan untuk mencatat kehadiran pegawai serta mendokumentasikan
+                aktivitas, tugas, dan cpaian kerja harian secara terintegrasi, tertib, dan akuntabel.
               <span class="text-warning"></span>
               </p>
             </div>

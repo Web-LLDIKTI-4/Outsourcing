@@ -95,7 +95,7 @@
                 <img class="img-fluid" src="../../assets/images/illustrations.png" alt="Illustration" style="max-width: 280px;">
               </div>
               
-              <h2 class="program-title">Sistem Presensi Pegawai <br /> Outsourcing <br /> LLDIKTI Wilayah IV</h2>
+              <h2 class="program-title">Sistem Presensi Pegawai dan Laporan Harian Pegawai Outsourcing LLDIKTI Wilayah IV</h2>
               {{-- <p class="welcome-text px-3">
                 
               </p> --}}
