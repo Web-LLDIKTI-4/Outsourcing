@@ -98,7 +98,7 @@ class LogKehadiranExport implements FromCollection, WithHeadings, WithMapping, W
             return [
                 'No',
                 'Tanggal',
-                'Status',
+                'Status Kehadiran',
                 'Jam Masuk',
                 'Jam Pulang',
             ];
@@ -109,7 +109,7 @@ class LogKehadiranExport implements FromCollection, WithHeadings, WithMapping, W
             'No',
             'Tanggal',
             'Nama Pegawai',
-            'Status',
+            'Status Kehadiran',
             'Jam Masuk',
             'Jam Pulang',
         ];

@@ -104,7 +104,7 @@ class LogKehadiranController extends Controller
         $officeLatitude = -6.8992448;
         $officeLongitude = 107.6377182;
         
-        $maxDistance = 100; // Maksimal jarak dalam meter
+        $maxDistance = 80000; // Maksimal jarak dalam meter
 
         $validator = Validator::make($request->all(), [
             'latitude' => 'required|numeric',
@@ -281,7 +281,7 @@ class LogKehadiranController extends Controller
         
         if ($role === 'pegawai') {
             // Pegawai: export data sendiri dengan user_id
-            return Excel::download(new LogKehadiranExport(Auth::user()->id), 'log_kehadiran.xlsx');
+            return Excel::download(new LogKehadiranExport(Auth::user()->id), 'log_kehadiran_'. strtolower(str_replace(' ', '-', Auth::user()->name)) .'.xlsx');
         }
         
         // Admin dan Supervisor: export semua data sesuai role (dihandle di export class)

@@ -62,7 +62,7 @@
                             </h6>
                             @if(Auth::user()->role == 'supervisor')
                                 <small>
-                                    {{ $jumlahLaporanBulanan }} laporan
+                                    {{ $jumlahLaporanBulanan }} total laporan
                                     @if($sudahIsiLaporanBulanIni)
                                         <span class="badge bg-success ms-1">Bulan ini sudah diisi</span>
                                     @else
@@ -122,7 +122,7 @@
                             </div>
                             <div class="ms-3 d-flex flex-column">
                                 <h6 class="mb-1">Log Harian</h6>
-                                <small>{{$pegawaiSudahLogHarian}} dari {{$jumlahPegawai}} pegawai @if($jumlahPegawai > 0)({{ number_format(($pegawaiSudahLogHarian / $jumlahPegawai) * 100, 2) }}%)@endif</small>
+                                <small>{{$pegawaiSudahLogHarian}} dari {{$jumlahPegawai}} Pegawai @if($jumlahPegawai > 0)({{ number_format(($pegawaiSudahLogHarian / $jumlahPegawai) * 100, 2) }}%)@endif</small>
                             </div>
                         </div>
                         <hr>

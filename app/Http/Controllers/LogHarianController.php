@@ -310,7 +310,7 @@ class LogHarianController extends Controller
             }
             
             // Generate filename dengan nama user
-            $filename = 'logharian_' . str_replace(' ', '_', strtolower($user->name)) . '_' . date('YmdHis') . '.xlsx';
+            $filename = 'logharian_' . str_replace(' ', '-', strtolower($user->name)) . '.xlsx';
             
             return Excel::download(new LogHarianExport($userId), $filename);
         }

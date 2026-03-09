@@ -26,18 +26,18 @@ class SettingController extends Controller
             'pbaru' => 'required',
             'pbaruulangi' => 'required', // Validasi numerik
         ], [
-            'plama.required' => 'Password lama harus di isi.',
-            'pbaru.required' => 'Password baru harus di isi.',
-            'pbaruulangi.required' => 'Password baru harus di isi.',
+            'plama.required' => 'Kata Sandi lama harus di isi.',
+            'pbaru.required' => 'Kata Sandi baru harus di isi.',
+            'pbaruulangi.required' => 'Kata Sandi baru harus di isi.',
         ]);
         
         $validator->after(function($validator) use ($request) {
             $cekdata = User::where("email", Auth::user()->email)->first();
             if (!$cekdata || !Hash::check($request->plama, $cekdata->password)) {
-                $validator->errors()->add('plama', 'Password lama salah!');
+                $validator->errors()->add('plama', 'Kata Sandi lama salah!');
             }
             if ($request->pbaru != $request->pbaruulangi) {
-                $validator->errors()->add('pbaru', 'Password baru harus sama dengan konfirmasinya!');
+                $validator->errors()->add('pbaru', 'Kata Sandi baru harus sama dengan konfirmasinya!');
             }
         });
 
@@ -52,6 +52,6 @@ class SettingController extends Controller
             'password'=> Hash::make($request->pbaru)
         ];
         User::where("email",Auth::user()->email)->update($data);
-        return response()->json(['success' => true,'message'=>"Akun berhasil diupdate, silahkan login ulang"]);       
+        return response()->json(['success' => true,'message'=>"Kata Sandi berhasil diupdate, silahkan login ulang"]);       
     }
 }

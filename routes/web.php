@@ -60,6 +60,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('laporan-bulanan/listdata', [LaporanBulananController::class, 'listdata'])->name('laporan-bulanan.listdata');
     Route::get('laporan-bulanan/listdataserver', [LaporanBulananController::class, 'listdataserver'])->name('laporan-bulanan.listdataserver');
 
+    // Setting
+    Route::get('setting', [SettingController::class, 'index'])->name('setting.index');
+    Route::put('setting/update', [SettingController::class, 'update'])->name('setting.update');
+
     // Logout
     Route::get('logout', [LoginController::class, 'logout'])->name('logout');
 });

@@ -112,7 +112,7 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
             return [
                 'No',
                 'Tanggal',
-                'Nama Pegawai',
+                // 'Nama Pegawai',
                 'Deskripsi',
                 'Volume',
                 'Satuan',
@@ -148,7 +148,7 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
             return [
                 $this->index,
                 $item->tanggal,
-                $item->user->name ?? '-',
+                // $item->user->name ?? '-',
                 $deskripsi,
                 $item->volume,
                 $item->satuan,

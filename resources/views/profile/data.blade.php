@@ -65,8 +65,8 @@
                               <span class="avatar-initial rounded-3 bg-label-info"><i class="ri-news-line text-info ri-24px"></i></span>
                           </div>
                           <div class="media-body ml-3">
-                              <a href="{{ route('kehadiran.index') }}" class="stretched-link h6 mb-1">Lihat Kehadiran</a>
-                              <p class="mb-0 text-sm">Informasi kehadiran</p>
+                              <a href="{{ route('kehadiran.index') }}" class="stretched-link h6 mb-1">Lihat Kehadiran Pegawai</a>
+                              <p class="mb-0 text-sm">Informasi kehadiran pegawai</p>
                           </div>
                       </div>
                   </div>
@@ -309,16 +309,16 @@
                         @method('PUT')
                         <div class="form-group form-floating form-floating-outline mb-6 mt-5">
                             <input type="text" name="plama" class="form-control">
-                            <label for="plama">Masukan Password Lama</label>
+                            <label for="plama">Masukan Kata Sandi Lama</label>
                         </div>
                         <div class="row">
                           <div class="form-group form-floating form-floating-outline col mb-6">
                               <input type="password" name="pbaru" class="form-control">
-                              <label for="pbaru">Password Baru</label>
+                              <label for="pbaru">Kata Sandi Baru</label>
                           </div>
                           <div class="form-group form-floating form-floating-outline col mb-6">
                           <input type="password" name="pbaruulangi" class="form-control">
-                              <label for="pbaruulangi">Ulangi Password Baru</label>
+                              <label for="pbaruulangi">Ulangi Kata Sandi Baru</label>
                           </div>
                         </div>
                         <x-button type="submit" class="btn-primary" id="btnSubmit_kata-sandi">

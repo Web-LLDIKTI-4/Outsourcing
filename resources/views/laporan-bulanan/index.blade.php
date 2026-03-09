@@ -16,6 +16,7 @@
         <div class="d-flex flex-column flex-md-row gap-3">
             <div class="col form-group form-floating form-floating-outline">
                 <select name="tahun" id="filter_tahun" class="form-control form-control-sm">
+                    <option value="" selected>-- Semua Tahun --</option>
                     @for($th=date('Y')-1; $th<=date('Y'); $th++)
                         <option value="{{ $th }}" @if($th == date("Y")) selected @endif>{{ $th }}</option>
                     @endfor
@@ -24,6 +25,7 @@
             </div>
             <div class="col form-group form-floating form-floating-outline">
                 <select name="bulan" id="filter_bulan" class="form-control form-control-sm">
+                    <option value="" selected>-- Semua Bulan --</option>
                     @foreach ($namaBulan as $nomorBulan => $bulan)
                         <option value="{{ $nomorBulan }}" @if($nomorBulan == date("m")) selected @endif>{{ $bulan }}</option>
                     @endforeach

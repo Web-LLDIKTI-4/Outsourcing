@@ -74,7 +74,7 @@ class DashboardController extends Controller
                     // Hitung total log harian dari pegawai yang di-mentoring (bulan ini)
                     $jumlahLogHarian = \App\Models\LogHarian::whereIn('user_id', $pegawaiIds)
                         ->whereYear('tanggal', date('Y'))
-                        ->whereMonth('tanggal', date('m'))
+                        ->whereMonth('tanggal', (int)date('m'))
                         ->count();
                     
                     // Hitung jumlah pegawai yang sudah mengisi log harian hari ini (distinct)
@@ -89,8 +89,8 @@ class DashboardController extends Controller
                     
                     // Cek apakah sudah mengisi laporan bulan ini
                     $sudahIsiLaporanBulanIni = LaporanBulanan::where('user_id', $user->id)
-                        ->where('tahun', date('Y'))
-                        ->where('bulan', date('m'))
+                        ->where('tahun', (int)date('Y'))
+                        ->where('bulan', (int)date('m'))
                         ->exists();
                 } else {
                     // Jika belum ada pegawai, set semua ke 0
@@ -131,8 +131,8 @@ class DashboardController extends Controller
                 $jumlahPegawai = \App\Models\User::where('role', 'pegawai')->count();
                 
                 // Hitung laporan bulanan (bulan ini) dari semua supervisor
-                $jumlahLaporanBulanan = LaporanBulanan::where('tahun', date('Y'))
-                    ->where('bulan', date('m'))
+                $jumlahLaporanBulanan = LaporanBulanan::where('tahun', (int)date('Y'))
+                    ->where('bulan', (int)date('m'))
                     ->count();
                 
                 // Hitung kehadiran per status (hari ini)
@@ -151,7 +151,7 @@ class DashboardController extends Controller
                 
                 // Hitung total log harian (bulan ini)
                 $jumlahLogHarian = \App\Models\LogHarian::whereYear('tanggal', date('Y'))
-                    ->whereMonth('tanggal', date('m'))
+                    ->whereMonth('tanggal', (int)date('m'))
                     ->count();
                 
                 // Hitung jumlah pegawai yang sudah mengisi log harian hari ini (distinct)

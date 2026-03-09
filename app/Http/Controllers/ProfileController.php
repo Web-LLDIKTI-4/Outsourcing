@@ -136,24 +136,26 @@ class ProfileController extends Controller
         if (Auth::user()->role == "supervisor") {
             $validator = Validator::make($request->all(), [
                 'nama' => 'required',
-                'email' => 'required|email',
+                'email' => 'required|email|unique:users,email,' . $id,
                 'phone' => 'required',
             ], [
                 'nama.required' => 'Nama harus di isi.',
                 'email.required' => 'Email harus di isi.',
                 'email.email' => 'Format email tidak valid.',
+                'email.unique' => 'Email sudah digunakan oleh pengguna lain.',
                 'phone.required' => 'Nomor telepon harus di isi.',
             ]);
         } elseif (Auth::user()->role == "pegawai") {
             $validator = Validator::make($request->all(), [
                 'nama' => 'required',
-                'email' => 'required|email',
+                'email' => 'required|email|unique:users,email,' . $id,
                 'jabatan' => 'required',
                 'phone' => 'required',
             ], [
                 'nama.required' => 'Nama harus di isi.',
                 'email.required' => 'Email harus di isi.',
                 'email.email' => 'Format email tidak valid.',
+                'email.unique' => 'Email sudah digunakan oleh pengguna lain.',
                 'jabatan.required' => 'Jabatan harus dipilih.',
                 'phone.required' => 'Nomor telepon harus di isi.',
             ]);
