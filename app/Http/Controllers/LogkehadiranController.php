@@ -8,7 +8,7 @@ use App\Models\Mahasiswa;
 use App\Models\Kehadiran;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Validator;
-use App\Exports\LogkehadiranExport;
+use App\Exports\LogKehadiranExport;
 use Session;
 use DataTables;
 
@@ -269,7 +269,7 @@ class LogKehadiranController extends Controller
     
     public function export(){
         $email = Auth::user()->email;
-        return Excel::download(new LogkehadiranExport($email), 'log_kehadiran.xlsx');
+        return Excel::download(new LogKehadiranExport($email), 'log_kehadiran.xlsx');
     }
 
     /**
