@@ -28,7 +28,7 @@
                     <i class="tf-icons ri-menu-fill ri-24px align-middle"></i>
             </button>
             <!-- Mobile menu toggle: End-->
-            <a href="{{ url('/home') }}" class="app-brand-link">
+            <a href="{{ route('dashboard') }}" class="app-brand-link">
                 <span class="app-brand-logo">
                     <span style="color: #666cff">
                         <img src="../../assets/images/LLDIKTI-LOGOrev1-1-768x142.png" height="28">

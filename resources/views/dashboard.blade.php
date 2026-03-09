@@ -78,9 +78,9 @@
             </div>
             <div class="card col">
                 <div class="card-header">
-                    <h5 class="mb-1">Informasi Pegawai</h5>
+                    <h5 class="mb-1">Laporan Pegawai</h5>
                     <p class="mb-0 card-subtitle">
-                        Data Pegawai
+                        Log Harian dan Kehadiran
                     </p>
                 </div>
                 <div class="card-body">
@@ -121,12 +121,12 @@
                                 </div>
                             </div>
                             <div class="ms-3 d-flex flex-column">
-                                <h6 class="mb-1">Laporan Harian (Hari Ini)</h6>
+                                <h6 class="mb-1">Log Harian</h6>
                                 <small>{{$pegawaiSudahLogHarian}} dari {{$jumlahPegawai}} pegawai @if($jumlahPegawai > 0)({{ number_format(($pegawaiSudahLogHarian / $jumlahPegawai) * 100, 2) }}%)@endif</small>
                             </div>
                         </div>
                         <hr>
-                        <h6 class="mb-3">Kehadiran Hari Ini</h6>
+                        <h6 class="mb-3">Kehadiran</h6>
                         <div class="row g-3">
                             <div class="col-6">
                                 <div class="d-flex align-items-center">
@@ -137,7 +137,7 @@
                                     </div>
                                     <div class="ms-2">
                                         <small class="text-muted d-block">Hadir</small>
-                                        <strong>{{$kehadiranHadir}} dari {{$jumlahPegawai}} ({{ number_format(($kehadiranHadir / $jumlahPegawai) * 100, 2) }}%)</strong>
+                                        <strong>{{$kehadiranHadir}} ({{ number_format(($kehadiranHadir / $jumlahPegawai) * 100, 2) }}%)</strong>
                                     </div>
                                 </div>
                             </div>
@@ -150,7 +150,7 @@
                                     </div>
                                     <div class="ms-2">
                                         <small class="text-muted d-block">Izin</small>
-                                        <strong>{{$kehadiranIzin}} dari {{$jumlahPegawai}} ({{ number_format(($kehadiranIzin / $jumlahPegawai) * 100, 2) }}%)</strong>
+                                        <strong>{{$kehadiranIzin}} ({{ number_format(($kehadiranIzin / $jumlahPegawai) * 100, 2) }}%)</strong>
                                     </div>
                                 </div>
                             </div>
@@ -163,7 +163,7 @@
                                     </div>
                                     <div class="ms-2">
                                         <small class="text-muted d-block">Sakit</small>
-                                        <strong>{{$kehadiranSakit}} dari {{$jumlahPegawai}} ({{ number_format(($kehadiranSakit / $jumlahPegawai) * 100, 2) }}%)</strong>
+                                        <strong>{{$kehadiranSakit}} ({{ number_format(($kehadiranSakit / $jumlahPegawai) * 100, 2) }}%)</strong>
                                     </div>
                                 </div>
                             </div>
@@ -176,7 +176,7 @@
                                     </div>
                                     <div class="ms-2">
                                         <small class="text-muted d-block">Cuti</small>
-                                        <strong>{{$kehadiranCuti}} dari {{$jumlahPegawai}} ({{ number_format(($kehadiranCuti / $jumlahPegawai) * 100, 2) }}%)</strong>
+                                        <strong>{{$kehadiranCuti}} ({{ number_format(($kehadiranCuti / $jumlahPegawai) * 100, 2) }}%)</strong>
                                     </div>
                                 </div>
                             </div>

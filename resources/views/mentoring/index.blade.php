@@ -2,7 +2,7 @@
 @section('container')
 
 <x-header-page 
-    title="Mentoring Pegawai" 
+    title="Data Pegawai" 
     subtitle="Daftar Pegawai"
 />
 

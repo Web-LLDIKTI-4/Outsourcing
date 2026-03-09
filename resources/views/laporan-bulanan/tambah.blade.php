@@ -6,11 +6,10 @@
     <input type="hidden" name="tahun" value="{{$tahun}}">
     <div class="alert alert-info">
         Panduan Pengisian Log Bulanan Mentor : <br />
-        1. Bagaimana aktifitas mentoring dan koordinasi dengan mahasiswa ? <br />
-        2. Tantangan apa yang dihadapi selama di melakukan mentoring dan berikan alternatif solusi untuk menghadapainya ? <br />
-        3. Apa saja dan jelaskan pengembangan pengetahuan dan kompetensi (hardskill maupun softskill) mahasiswa yang telah dicapai ? <br />
-        4. Bagaimana capaian KPI para mentee selama proses magang dan berikan penjelasannya? <br />
-        minimal 200 kata (angka dan tanda baca tidak di hitung kata).
+        Berikan penjelasan kinerja pegawai bulan ini, yang meliputi juga : <br />
+        1. bagaimana aktifitas monitoring dan evaluasi, serta koordinasi dengan pegawai ? <br />
+        2. Tantangan atau kendala yang dihadapi pada bulan ini, serta berikan alternatif solusi untuk menghadapainya ? <br />
+        3. Apa saja dan jelaskan pengembangan pengetahuan dan kompetensi (hardskill maupun softskill) pegawai yang telah dicapai ?
     </div>
     <div class="form-group mb-6">
         <label class="form-label">Log bulanan : Bulan <b>{{ Carbon\Carbon::create()->month($bulan)->format('F')}}</b> Tahun <b>{{ $tahun }}</b></label>
@@ -23,9 +22,8 @@
         <input type="text" class="form-control" name="tautan" value="@if($isi){{ $isi->tautan }}@endif">
         <label>Tautan Dokumen</label>
         <div class="alert alert-info">
-        Keterangan : Tautan google drive yang berisikan dokumen laporan bulanan
+            Keterangan : Tautan google drive yang berisikan dokumen laporan bulanan
         </div>
-
     </div>
     <hr>
     <x-button type="submit" id="btnSubmit_tambah-laporan">
