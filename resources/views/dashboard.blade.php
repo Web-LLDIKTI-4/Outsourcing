@@ -242,8 +242,8 @@
             </div>
             <div class="card col">
                 <div class="card-header">
-                    <h5 class="mb-1">Ringkasan Bulan Ini</h5>
-                    <p class="mb-0 card-subtitle">{{ \Carbon\Carbon::parse($bulanIni)->locale('id')->translatedFormat('F Y') }}</p>
+                    <h5 class="mb-1">Laporan Pegawai</h5>
+                    <p class="mb-0 card-subtitle">Log Harian dan Kehadiran</p>
                 </div>
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-4">
@@ -253,7 +253,7 @@
                             </div>
                         </div>
                         <div class="ms-3 d-flex flex-column">
-                            <h6 class="mb-1">Laporan Harian</h6>
+                            <h6 class="mb-1">Log Harian</h6>
                             <small>{{$jumlahLogHarian}}</small>
                         </div>
                     </div>

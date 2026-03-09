@@ -117,10 +117,8 @@ class DashboardController extends Controller
                     ->where('status', 'cuti')
                     ->count();
                 
-                // Hitung log harian (bulan ini)
+                // Hitung log harian (semua data milik pegawai)
                 $jumlahLogHarian = \App\Models\LogHarian::where('user_id', $user->id)
-                    ->whereYear('tanggal', date('Y'))
-                    ->whereMonth('tanggal', date('m'))
                     ->count();
                 
                 // Ambil data kehadiran hari ini untuk form datang/pulang

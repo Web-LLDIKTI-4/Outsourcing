@@ -54,7 +54,7 @@
             <ul class="navbar-nav me-auto p-4 p-lg-0">
                 <!-- Beranda - All Roles -->
                 <li class="nav-item">
-                    <a class="nav-link fw-medium text-white" aria-current="page" href="{{ route('dashboard') }}">Beranda</a>
+                    <a class="nav-link fw-medium text-white" aria-current="page" href="{{ route('dashboard') }}">Dashboard</a>
                 </li>
 
                 <!-- Kelola Data Mega Dropdown -->
