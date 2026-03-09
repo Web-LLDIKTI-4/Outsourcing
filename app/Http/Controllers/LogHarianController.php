@@ -51,6 +51,12 @@ class LogHarianController extends Controller
                 // Role lain: kosongkan data
                 $users = collect([]);
             }
+
+            // Sort by user name ASC, then by jabatan name ASC
+            $users = $users->sortBy([
+                ['name', 'asc'],
+                ['jabatan.jabatan', 'asc']
+            ])->values();
             
             // Sort collection by jabatan name
             $users = $users->sortBy(function ($user) {
