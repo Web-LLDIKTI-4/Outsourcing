@@ -104,7 +104,7 @@ class LogKehadiranController extends Controller
         $officeLatitude = -6.8992448;
         $officeLongitude = 107.6377182;
         
-        $maxDistance = 80000; // Maksimal jarak dalam meter
+        $maxDistance = 100; // Maksimal jarak dalam meter
 
         $validator = Validator::make($request->all(), [
             'latitude' => 'required|numeric',

@@ -105,9 +105,10 @@ if (! function_exists('formatText')) {
      * @param  string|null  $text  Text to format
      * @param  int|null  $limit  Optional character limit for truncation
      * @param  string  $suffix  Suffix when truncated (default: '...')
+     * @param  bool  $htmlOutput  Convert newlines to <br> for HTML display (default: true)
      * @return string
      */
-    function formatText($text, $limit = null, $suffix = '...')
+    function formatText($text, $limit = null, $suffix = '...', $htmlOutput = true)
     {
         if (empty($text)) {
             return '-';
@@ -127,8 +128,10 @@ if (! function_exists('formatText')) {
             $text = mb_substr($text, 0, $limit) . $suffix;
         }
         
-        // Convert newlines to <br> for HTML display
-        $text = nl2br($text);
+        // Convert newlines to <br> for HTML display (skip for Excel/plain text export)
+        if ($htmlOutput) {
+            $text = nl2br($text);
+        }
         
         return $text;
     }

@@ -114,9 +114,9 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
             return [
                 'No',
                 'Tanggal',
+                'Deskripsi',
                 'Volume',
                 'Satuan',
-                'Deskripsi',
             ];
         }
 
@@ -144,12 +144,17 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
         
         // Jika ada user_id (export untuk user tertentu), tampilkan format sederhana
         if ($this->userId) {
+            // Strip HTML tapi pertahankan newline untuk Excel wrap text
+            $deskripsi = strip_tags($item->deskripsi ?? '');
+            $deskripsi = html_entity_decode($deskripsi, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $deskripsi = trim($deskripsi) ?: '-';
+
             return [
                 $this->index,
                 $item->tanggal,
+                $deskripsi,
                 $item->volume,
                 $item->satuan,
-                $item->deskripsi,
             ];
         }
 
@@ -198,6 +203,11 @@ class LogHarianExport implements FromCollection, WithHeadings, WithMapping, With
                         ],
                     ],
                 ]);
+
+                // Enable wrap text untuk kolom deskripsi (kolom C) agar line break tampil
+                if ($this->userId) {
+                    $event->sheet->getDelegate()->getStyle('C2:C' . $highestRow)->getAlignment()->setWrapText(true);
+                }
             },
         ];
     }

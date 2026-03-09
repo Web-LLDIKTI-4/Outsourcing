@@ -31,9 +31,9 @@
         <div class="d-flex flex-column flex-md-row gap-5">
             <div class="card col">
                 <div class="card-header">
-                    <h5 class="mb-1">Data Supervisor</h5>
+                    <h5 class="mb-1">Informasi Supervisor</h5>
                     <p class="mb-0 card-subtitle">
-                        {{ \Carbon\Carbon::parse($bulanIni)->locale('id')->translatedFormat('F Y') }}
+                        Data Supervisor
                     </p>
                 </div>
                 <div class="card-body">
@@ -80,7 +80,7 @@
                 <div class="card-header">
                     <h5 class="mb-1">Informasi Pegawai</h5>
                     <p class="mb-0 card-subtitle">
-                        {{ \Carbon\Carbon::parse($bulanIni)->locale('id')->translatedFormat('F Y') }}
+                        Data Pegawai
                     </p>
                 </div>
                 <div class="card-body">
@@ -194,7 +194,7 @@
                     @else
                         <a class="btn btn-sm btn-primary modalButton" href="#modalku" data-bs-toggle="modal" data-src="{{ route('kehadiran.addizin') }}" title="Laporan Izin"><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</a>
                     @endif
-                    <x-button class="btn-sm btn-primary" modal="modalku" modalSrc="{{ route('log-harian.add') }}" title="Tambah Log Harian">
+                    <x-button class="btn-sm btn-success" modal="modalku" modalSrc="{{ route('log-harian.add') }}" title="Tambah Log Harian">
                         <i class="ri-add-line me-3"></i> 
                         Tambah Log Harian Pegawai
                     </x-button>

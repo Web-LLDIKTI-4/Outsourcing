@@ -44,7 +44,13 @@
 
 <hr />
 <div>
-    <x-button class="btn-success mb-3 w-fit" route="{{ route('log-harian.export') }}">
-        <i class="ri-file-excel-2-line me-3"></i> Export Data
-    </x-button>
+    @if (in_array(Auth::user()->role, ['admin', 'supervisor']))
+        <x-button class="btn-success mb-3 w-fit" route="{{ route('log-harian.export') }}">
+            <i class="ri-file-excel-2-line me-3"></i> Export Data
+        </x-button>
+    @else
+        <x-button class="btn-success mb-3 w-fit" route="{{ route('log-harian.export', Auth::id()) }}">
+            <i class="ri-file-excel-2-line me-3"></i> Export Data
+        </x-button>
+    @endif
 </div>
