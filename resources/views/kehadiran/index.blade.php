@@ -1,8 +1,8 @@
 @extends('layouts/template')
 @section('container')
 <x-header-page 
-    title="Kehadiran" 
-    subtitle="Daftar Kehadiran"
+    title="Kehadiran Pegawai" 
+    subtitle="Daftar Kehadiran Pegawai"
 />
 
 <div class="card">
