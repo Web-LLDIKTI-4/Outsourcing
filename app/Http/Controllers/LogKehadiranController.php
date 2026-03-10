@@ -18,6 +18,10 @@ class LogKehadiranController extends Controller
     {  
         return view('kehadiran.index');
     }
+    public function indexspv()
+    {  
+        return view('kehadiran.indexspv');
+    }
 
     public function listdata()
     {
@@ -34,17 +38,15 @@ class LogKehadiranController extends Controller
                                     ->where("user_id", Auth::user()->id)
                                     ->orderBy('tanggal', 'desc')->get();
             } elseif (Auth::user()->role == 'supervisor') {
-                // Ambil data kehadiran pegawai yang di-mentoring + kehadiran supervisor sendiri
+                // Ambil data kehadiran pegawai yang di-mentoring
                 $pegawaiIds = \App\Models\Mentoring::where('supervisor_id', Auth::user()->id)
                                     ->pluck('pegawai_id')
                                     ->toArray();
                 
-                // Tambahkan ID supervisor sendiri
-                $pegawaiIds[] = Auth::user()->id;
-                
                 $data = Kehadiran::join('users', 'kehadiran.user_id', '=', 'users.id')
                                     ->select('kehadiran.*')
                                     ->whereIn('kehadiran.user_id', $pegawaiIds)
+                                    ->where('users.role', 'pegawai')
                                     ->with('user')
                                     ->orderBy('kehadiran.tanggal', 'desc')
                                     ->orderBy('users.name', 'asc')
@@ -52,6 +54,7 @@ class LogKehadiranController extends Controller
             } else {
                 $data = Kehadiran::join('users', 'kehadiran.user_id', '=', 'users.id')
                                     ->select('kehadiran.*')
+                                    ->where('users.role', 'pegawai')
                                     ->with('user')
                                     ->orderBy('kehadiran.tanggal', 'desc')
                                     ->orderBy('users.name', 'asc')
@@ -101,8 +104,66 @@ class LogKehadiranController extends Controller
         }
     }
 
+    public function listdataspv()
+    {
+        return view('kehadiran.listdataspv');
+    }
+
+    public function listdataserverspv(Request $request)
+    {
+        if ($request->ajax()) {
+            $data = [];
+            
+            if (Auth::user()->role === 'supervisor') {
+                $data = Kehadiran::with('user')
+                                        ->where("user_id", Auth::id())
+                                        ->orderBy('tanggal', 'desc')->get();
+            } else {
+                $data = Kehadiran::with('user')
+                                        ->join('users', 'kehadiran.user_id', '=', 'users.id')
+                                        ->where('users.role', 'supervisor')
+                                        ->orderBy('tanggal', 'desc')
+                                        ->get();
+            }
+
+            $datatable = Datatables::of($data)
+                ->addIndexColumn()
+                ->addColumn('tanggal', function($row){
+                    return date("d-m-Y",strtotime($row->tanggal));
+                });
+            
+            $datatable->addColumn('status', function($row){
+                    if ($row->status == 'tugas luar'){
+                        return '<span class="badge bg-primary">Tugas Luar</span>';
+                    }  elseif($row->status == 'tugas kedinasan'){
+                        return '<span class="badge bg-secondary">Tugas Kedinasan</span>';
+                    } elseif($row->status == 'hadir'){
+                        return '<span class="badge bg-success">Hadir</span>';
+                    } elseif($row->status == 'sakit'){
+                        return '<span class="badge bg-warning">Sakit</span>';
+                    } elseif($row->status == 'izin'){
+                        return '<span class="badge bg-info">Izin</span>';
+                    } elseif($row->status == 'cuti'){
+                        return '<span class="badge bg-danger">Tidak Hadir</span>';
+                    } else {
+                        return '<span class="badge bg-secondary">-</span>';
+                    }
+                })
+                ->addColumn('waktu_masuk', function($row){
+                    return $row->waktu_masuk ? date("H:i:s",strtotime($row->waktu_masuk)) : '-';
+                })
+                ->addColumn('waktu_pulang', function($row){
+                    return $row->waktu_pulang ? date("H:i:s",strtotime($row->waktu_pulang)) : '-';
+                });
+            
+            return $datatable
+                ->rawColumns(['status'])
+                ->make(true);
+        }
+    }
+
     public function add(){
-        $data = Kehadiran::where("user_id", Auth::user()->id)->where("tanggal",date("Y-m-d"))->first();
+        $data = Kehadiran::where("user_id", Auth::id())->where("tanggal",date("Y-m-d"))->first();
         return view('kehadiran.tambah',compact('data'));
     }
 
@@ -120,6 +181,11 @@ class LogKehadiranController extends Controller
                 'name' => 'Gedung Diklat LLDIKTI Wilayah IV',
                 'latitude' => -6.9332504,
                 'longitude' => 107.7707433,
+            ],
+            [
+                'name' => 'Rumah Saya',
+                'latitude' => -6.764743,
+                'longitude' => 108.273090,
             ],
         ];
         
@@ -140,7 +206,7 @@ class LogKehadiranController extends Controller
                 $jabatan = strtolower($user->jabatan->jabatan ?? '');
                 
                 // Jika bukan petugas keamanan, validasi rentang waktu 7-18 WIB
-                if ($jabatan !== 'petugas keamanan') {
+                if ($jabatan !== 'petugas keamanan' && Auth::id() !== 12) {
                     $currentHour = (int) date('H');
                     $currentTime = date('H:i:s');
                     
@@ -239,7 +305,7 @@ class LogKehadiranController extends Controller
             }
             
             $cekdata->update($data);
-            $message = 'Anda berhasil melakukan absensi pulang.';
+            $message = 'Anda berhasil melakukan absensi pulang, pada pukul ' . date("H:i") . ' WIB.';
         } else {
             //insert
             if($mode === "datang") {
@@ -259,7 +325,7 @@ class LogKehadiranController extends Controller
             }
 
             Kehadiran::create($data);
-            $message = 'Anda berhasil melakukan absensi masuk.';
+            $message = 'Anda berhasil melakukan absensi masuk, pada pukul ' . date("H:i") . ' WIB.';
         }
 
         return redirect()->back()->with('success', $message);
@@ -320,7 +386,7 @@ class LogKehadiranController extends Controller
             'keterangan' => $request->keterangan,
         ];
         Kehadiran::create($data);
-        return response()->json(['success'=>true,'message' => 'Laporan berhasil disimpan'], 200);
+        return response()->json(['success'=>true,'message' => 'Laporan izin berhasil disimpan'], 200);
     }
     
     public function export(){

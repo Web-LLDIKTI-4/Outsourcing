@@ -35,8 +35,13 @@
             </a>
         </li>
         <li class="nav-item">
+            <a class="nav-link mega-dropdown-link d-flex align-items-center" href="{{ route('kehadiran.indexspv') }}">
+                <i class="menu-icon tf-icons ri-circle-line me-2"></i> Kehadiran Supervisor
+            </a>
+        </li>
+        <li class="nav-item">
             <a class="nav-link mega-dropdown-link d-flex align-items-center" href="{{ route('kehadiran.index') }}">
-                <i class="menu-icon tf-icons ri-circle-line me-2"></i> Kehadiran
+                <i class="menu-icon tf-icons ri-circle-line me-2"></i> Kehadiran Pegawai
             </a>
         </li>
     </ul>

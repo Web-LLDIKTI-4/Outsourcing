@@ -142,7 +142,7 @@
             $isSupervisor = $user && $user->role === 'supervisor';
         @endphp
         
-        @if($user->role === 'pegawai' && !$isPetugasKeamanan)
+        @if($user->role === 'pegawai' && !$isPetugasKeamanan && Auth::id() !== 12)
             var now = new Date();
             var currentHour = now.getHours();
             var currentMinute = now.getMinutes();

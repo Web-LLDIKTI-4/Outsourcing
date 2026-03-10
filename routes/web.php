@@ -45,6 +45,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('kehadiran', [LogKehadiranController::class, 'index'])->name('kehadiran.index');
     Route::get('kehadiran/listdata', [LogKehadiranController::class, 'listdata'])->name('kehadiran.listdata');
     Route::get('kehadiran/listdataserver', [LogKehadiranController::class, 'listdataserver'])->name('kehadiran.listdataserver');
+    Route::get('kehadiran/indexspv', [LogKehadiranController::class, 'indexspv'])->name('kehadiran.indexspv');
+    Route::get('kehadiran/listdataspv', [LogKehadiranController::class, 'listdataspv'])->name('kehadiran.listdataspv');
+    Route::get('kehadiran/listdataserverspv', [LogKehadiranController::class, 'listdataserverspv'])->name('kehadiran.listdataserverspv');
     Route::get('kehadiran/export', [LogKehadiranController::class, 'export'])->name('kehadiran.export');
 
     // Log Harian
