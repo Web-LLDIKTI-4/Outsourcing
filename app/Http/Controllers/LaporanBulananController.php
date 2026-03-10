@@ -159,7 +159,7 @@ class LaporanBulananController extends Controller
                         url('laporan-bulanan/add?bulan='.$row->bulan.'&tahun='.$row->tahun),
                         'Edit Log Bulanan'
                     ),
-                    deleteButton($row->id, 'laporan-bulanan/destroy/'.$row->id, 'laporan-bulanan-dataTable', 'id')
+                    deleteButton($row->id, 'laporan-bulanan/destroy/'.$row->id, 'dataTable', 'id')
                 );
                 return $actionBtn;
             })

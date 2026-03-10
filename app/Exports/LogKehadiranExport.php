@@ -70,14 +70,25 @@ class LogKehadiranExport implements FromCollection, WithHeadings, WithMapping, W
         // Filter berdasarkan role
         if ($role === 'admin') {
             // Admin: tampilkan semua kehadiran
-            return Kehadiran::with('user')->orderBy('tanggal', 'desc')->get();
+            return Kehadiran::join('users', 'kehadiran.user_id', '=', 'users.id')
+                ->select('kehadiran.*')
+                ->with('user')
+                ->orderBy('kehadiran.tanggal', 'desc')
+                ->orderBy('users.name', 'asc')
+                ->get();
         } elseif ($role === 'supervisor') {
             // Supervisor: hanya kehadiran pegawai yang di-mentoring
-            return Kehadiran::with(['user', 'mentoring'])
-                ->whereHas('mentoring', function ($query) use ($currentUserId) {
-                    $query->where('supervisor_id', $currentUserId);
-                })
-                ->orderBy('tanggal', 'desc')->get();
+            $pegawaiIds = Mentoring::where('supervisor_id', $currentUserId)
+                ->pluck('pegawai_id')
+                ->toArray();
+            
+            return Kehadiran::join('users', 'kehadiran.user_id', '=', 'users.id')
+                ->select('kehadiran.*')
+                ->whereIn('kehadiran.user_id', $pegawaiIds)
+                ->with('user')
+                ->orderBy('kehadiran.tanggal', 'desc')
+                ->orderBy('users.name', 'asc')
+                ->get();
         } else {
             // Pegawai: hanya kehadiran milik sendiri
             return Kehadiran::with('user')

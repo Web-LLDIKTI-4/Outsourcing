@@ -23,6 +23,24 @@ class DashboardController extends Controller
         $kehadiranIzin = 0;
         $kehadiranSakit = 0;
         $kehadiranCuti = 0;
+        $kehadiranTugasLuar = 0;
+        $kehadiranTugasKedinasan = 0;
+        $jmlSupervisor = 0; // Total supervisor untuk perhitungan persentase kehadiran supervisor
+        
+        // Data kehadiran terpisah untuk supervisor dan pegawai (untuk admin)
+        $kehadiranHadirSupervisor = 0;
+        $kehadiranIzinSupervisor = 0;
+        $kehadiranSakitSupervisor = 0;
+        $kehadiranCutiSupervisor = 0;
+        $kehadiranTugasLuarSupervisor = 0;
+        $kehadiranTugasKedinasSupervisor = 0;
+        
+        $kehadiranHadirPegawai = 0;
+        $kehadiranIzinPegawai = 0;
+        $kehadiranSakitPegawai = 0;
+        $kehadiranCutiPegawai = 0;
+        $kehadiranTugasLuarPegawai = 0;
+        $kehadiranTugasKedinasPegawai = 0;
         
         // Data laporan bulanan
         $jumlahLaporanBulanan = 0;
@@ -43,8 +61,39 @@ class DashboardController extends Controller
                 
                 $hasMentoring = !empty($pegawaiIds);
                 
-                // Hitung data berdasarkan apakah ada pegawai yang di-mentoring
-                $jumlahSupervisor = \App\Models\User::where('role', 'supervisor')->count();
+                // Hitung kehadiran SUPERVISOR SENDIRI per status (bulan ini)
+                $kehadiranHadirSupervisor = Kehadiran::where('user_id', $user->id)
+                    ->where('tanggal', 'like', $bulanIni . '%')
+                    ->where('status', 'hadir')
+                    ->count();
+                $kehadiranIzinSupervisor = Kehadiran::where('user_id', $user->id)
+                    ->where('tanggal', 'like', $bulanIni . '%')
+                    ->where('status', 'izin')
+                    ->count();
+                $kehadiranSakitSupervisor = Kehadiran::where('user_id', $user->id)
+                    ->where('tanggal', 'like', $bulanIni . '%')
+                    ->where('status', 'sakit')
+                    ->count();
+                $kehadiranCutiSupervisor = Kehadiran::where('user_id', $user->id)
+                    ->where('tanggal', 'like', $bulanIni . '%')
+                    ->where('status', 'cuti')
+                    ->count();
+                $kehadiranTugasLuarSupervisor = Kehadiran::where('user_id', $user->id)
+                    ->where('tanggal', 'like', $bulanIni . '%')
+                    ->where('status', 'tugas luar')
+                    ->count();
+                $kehadiranTugasKedinasSupervisor = Kehadiran::where('user_id', $user->id)
+                    ->where('tanggal', 'like', $bulanIni . '%')
+                    ->where('status', 'tugas kedinasan')
+                    ->count();
+                
+                // Set default untuk backward compatibility (gunakan data supervisor sendiri)
+                $kehadiranHadir = $kehadiranHadirSupervisor;
+                $kehadiranIzin = $kehadiranIzinSupervisor;
+                $kehadiranSakit = $kehadiranSakitSupervisor;
+                $kehadiranCuti = $kehadiranCutiSupervisor;
+                $kehadiranTugasLuar = $kehadiranTugasLuarSupervisor;
+                $kehadiranTugasKedinasan = $kehadiranTugasKedinasSupervisor;
                 
                 if ($hasMentoring) {
                     // Jika ada pegawai yang di-mentoring, hitung data mereka
@@ -53,22 +102,30 @@ class DashboardController extends Controller
                     // Ambil list pegawai untuk informasi
                     $pegawaiMentoringList = \App\Models\User::whereIn('id', $pegawaiIds)->get();
                     
-                    // Hitung kehadiran per status dari pegawai yang di-mentoring (hari ini)
-                    $kehadiranHadir = Kehadiran::whereIn('user_id', $pegawaiIds)
+                    // Hitung kehadiran PEGAWAI yang di-mentoring per status (hari ini)
+                    $kehadiranHadirPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
                         ->where('tanggal', $hariIni)
                         ->where('status', 'hadir')
                         ->count();
-                    $kehadiranIzin = Kehadiran::whereIn('user_id', $pegawaiIds)
+                    $kehadiranIzinPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
                         ->where('tanggal', $hariIni)
                         ->where('status', 'izin')
                         ->count();
-                    $kehadiranSakit = Kehadiran::whereIn('user_id', $pegawaiIds)
+                    $kehadiranSakitPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
                         ->where('tanggal', $hariIni)
                         ->where('status', 'sakit')
                         ->count();
-                    $kehadiranCuti = Kehadiran::whereIn('user_id', $pegawaiIds)
+                    $kehadiranCutiPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
                         ->where('tanggal', $hariIni)
                         ->where('status', 'cuti')
+                        ->count();
+                    $kehadiranTugasLuarPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
+                        ->where('tanggal', $hariIni)
+                        ->where('status', 'tugas luar')
+                        ->count();
+                    $kehadiranTugasKedinasPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
+                        ->where('tanggal', $hariIni)
+                        ->where('status', 'tugas kedinasan')
                         ->count();
                     
                     // Hitung total log harian dari pegawai yang di-mentoring (bulan ini)
@@ -83,7 +140,7 @@ class DashboardController extends Controller
                         ->distinct('user_id')
                         ->count('user_id');
                     
-                    // Hitung laporan bulanan (total)
+                    // Hitung laporan bulanan SUPERVISOR (total)
                     $jumlahLaporanBulanan = LaporanBulanan::where('user_id', $user->id)
                         ->count();
                     
@@ -96,7 +153,24 @@ class DashboardController extends Controller
                     // Jika belum ada pegawai, set semua ke 0
                     $jumlahPegawai = 0;
                     $jumlahLogHarian = 0;
+                    $pegawaiSudahLogHarian = 0;
+                    $kehadiranHadirPegawai = 0;
+                    $kehadiranIzinPegawai = 0;
+                    $kehadiranSakitPegawai = 0;
+                    $kehadiranCutiPegawai = 0;
+                    $kehadiranTugasLuarPegawai = 0;
+                    $kehadiranTugasKedinasPegawai = 0;
+                    $jumlahLaporanBulanan = LaporanBulanan::where('user_id', $user->id)->count();
+                    $sudahIsiLaporanBulanIni = LaporanBulanan::where('user_id', $user->id)
+                        ->where('tahun', (int)date('Y'))
+                        ->where('bulan', (int)date('m'))
+                        ->exists();
                 }
+                
+                // Ambil data kehadiran supervisor hari ini untuk form datang/pulang
+                $data = Kehadiran::where('user_id', $user->id)
+                    ->where('tanggal', date('Y-m-d'))
+                    ->first();
                 
             } elseif ($user->role === 'pegawai') {
                 // Hitung kehadiran per status (bulan ini)
@@ -116,6 +190,14 @@ class DashboardController extends Controller
                     ->where('tanggal', 'like', $bulanIni . '%')
                     ->where('status', 'cuti')
                     ->count();
+                $kehadiranTugasLuar = Kehadiran::where('user_id', $user->id)
+                    ->where('tanggal', 'like', $bulanIni . '%')
+                    ->where('status', 'tugas luar')
+                    ->count();
+                $kehadiranTugasKedinasan = Kehadiran::where('user_id', $user->id)
+                    ->where('tanggal', 'like', $bulanIni . '%')
+                    ->where('status', 'tugas kedinasan')
+                    ->count();
                 
                 // Hitung log harian (semua data milik pegawai)
                 $jumlahLogHarian = \App\Models\LogHarian::where('user_id', $user->id)
@@ -126,30 +208,81 @@ class DashboardController extends Controller
                     ->where('tanggal', date('Y-m-d'))
                     ->first();
             } else {
-                // Admin
+                // Admin - Hitung data terpisah untuk pegawai dan supervisor
                 $jumlahSupervisor = \App\Models\User::where('role', 'supervisor')->count();
                 $jumlahPegawai = \App\Models\User::where('role', 'pegawai')->count();
+                $jmlSupervisor = $jumlahSupervisor; // Total supervisor untuk perhitungan persentase kehadiran
+                
+                // Ambil ID pegawai dan supervisor terpisah
+                $pegawaiIds = \App\Models\User::where('role', 'pegawai')->pluck('id')->toArray();
+                $supervisorIds = \App\Models\User::where('role', 'supervisor')->pluck('id')->toArray();
                 
                 // Hitung laporan bulanan (bulan ini) dari semua supervisor
                 $jumlahLaporanBulanan = LaporanBulanan::where('tahun', (int)date('Y'))
                     ->where('bulan', (int)date('m'))
                     ->count();
                 
-                // Hitung kehadiran per status (hari ini)
-                $kehadiranHadir = Kehadiran::where('tanggal', $hariIni)
+                // Hitung kehadiran SUPERVISOR per status (hari ini)
+                $kehadiranHadirSupervisor = Kehadiran::whereIn('user_id', $supervisorIds)
+                    ->where('tanggal', $hariIni)
                     ->where('status', 'hadir')
                     ->count();
-                $kehadiranIzin = Kehadiran::where('tanggal', $hariIni)
+                $kehadiranIzinSupervisor = Kehadiran::whereIn('user_id', $supervisorIds)
+                    ->where('tanggal', $hariIni)
                     ->where('status', 'izin')
                     ->count();
-                $kehadiranSakit = Kehadiran::where('tanggal', $hariIni)
+                $kehadiranSakitSupervisor = Kehadiran::whereIn('user_id', $supervisorIds)
+                    ->where('tanggal', $hariIni)
                     ->where('status', 'sakit')
                     ->count();
-                $kehadiranCuti = Kehadiran::where('tanggal', $hariIni)
+                $kehadiranCutiSupervisor = Kehadiran::whereIn('user_id', $supervisorIds)
+                    ->where('tanggal', $hariIni)
                     ->where('status', 'cuti')
                     ->count();
+                $kehadiranTugasLuarSupervisor = Kehadiran::whereIn('user_id', $supervisorIds)
+                    ->where('tanggal', $hariIni)
+                    ->where('status', 'tugas luar')
+                    ->count();
+                $kehadiranTugasKedinasSupervisor = Kehadiran::whereIn('user_id', $supervisorIds)
+                    ->where('tanggal', $hariIni)
+                    ->where('status', 'tugas kedinasan')
+                    ->count();
                 
-                // Hitung total log harian (bulan ini)
+                // Hitung kehadiran PEGAWAI per status (hari ini)
+                $kehadiranHadirPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
+                    ->where('tanggal', $hariIni)
+                    ->where('status', 'hadir')
+                    ->count();
+                $kehadiranIzinPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
+                    ->where('tanggal', $hariIni)
+                    ->where('status', 'izin')
+                    ->count();
+                $kehadiranSakitPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
+                    ->where('tanggal', $hariIni)
+                    ->where('status', 'sakit')
+                    ->count();
+                $kehadiranCutiPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
+                    ->where('tanggal', $hariIni)
+                    ->where('status', 'cuti')
+                    ->count();
+                $kehadiranTugasLuarPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
+                    ->where('tanggal', $hariIni)
+                    ->where('status', 'tugas luar')
+                    ->count();
+                $kehadiranTugasKedinasPegawai = Kehadiran::whereIn('user_id', $pegawaiIds)
+                    ->where('tanggal', $hariIni)
+                    ->where('status', 'tugas kedinasan')
+                    ->count();
+                
+                // Set default untuk variabel yang masih digunakan (untuk backward compatibility)
+                $kehadiranHadir = $kehadiranHadirSupervisor + $kehadiranHadirPegawai;
+                $kehadiranIzin = $kehadiranIzinSupervisor + $kehadiranIzinPegawai;
+                $kehadiranSakit = $kehadiranSakitSupervisor + $kehadiranSakitPegawai;
+                $kehadiranCuti = $kehadiranCutiSupervisor + $kehadiranCutiPegawai;
+                $kehadiranTugasLuar = $kehadiranTugasLuarSupervisor + $kehadiranTugasLuarPegawai;
+                $kehadiranTugasKedinasan = $kehadiranTugasKedinasSupervisor + $kehadiranTugasKedinasPegawai;
+                
+                // Hitung total log harian (bulan ini) dari semua pegawai
                 $jumlahLogHarian = \App\Models\LogHarian::whereYear('tanggal', date('Y'))
                     ->whereMonth('tanggal', (int)date('m'))
                     ->count();
@@ -173,6 +306,21 @@ class DashboardController extends Controller
             'kehadiranIzin',
             'kehadiranSakit',
             'kehadiranCuti',
+            'kehadiranTugasLuar',
+            'kehadiranTugasKedinasan',
+            'kehadiranHadirSupervisor',
+            'kehadiranIzinSupervisor',
+            'kehadiranSakitSupervisor',
+            'kehadiranCutiSupervisor',
+            'kehadiranTugasLuarSupervisor',
+            'kehadiranTugasKedinasSupervisor',
+            'kehadiranHadirPegawai',
+            'kehadiranIzinPegawai',
+            'kehadiranSakitPegawai',
+            'kehadiranCutiPegawai',
+            'kehadiranTugasLuarPegawai',
+            'kehadiranTugasKedinasPegawai',
+            'jmlSupervisor',
             'bulanIni',
             'jumlahLaporanBulanan',
             'sudahIsiLaporanBulanIni'

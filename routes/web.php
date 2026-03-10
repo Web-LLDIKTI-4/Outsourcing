@@ -116,12 +116,14 @@ Route::middleware(['auth', 'role:supervisor'])->group(function () {
     Route::delete('laporan-bulanan/destroy/{id}', [LaporanBulananController::class, 'destroy'])->name('laporan-bulanan.destroy');
 });
 
-Route::middleware(['auth', 'role:pegawai'])->group(function () {
+Route::middleware(['auth', 'role:pegawai,supervisor'])->group(function () {
     Route::get('kehadiran/add', [LogKehadiranController::class, 'add'])->name('kehadiran.add');
     Route::post('kehadiran/store', [LogKehadiranController::class, 'store'])->name('kehadiran.store');
     Route::get('kehadiran/addizin', [LogKehadiranController::class, 'addizin'])->name('kehadiran.addizin');
     Route::post('kehadiran/storeizin', [LogKehadiranController::class, 'storeizin'])->name('kehadiran.storeizin');
+});
 
+Route::middleware(['auth', 'role:pegawai'])->group(function () {
     Route::get('log-harian/add', [LogHarianController::class, 'add'])->name('log-harian.add');
     Route::post('log-harian/store', [LogHarianController::class, 'store'])->name('log-harian.store');
     Route::get('log-harian/edit/{id}', [LogHarianController::class, 'edit'])->name('log-harian.edit');

@@ -37,6 +37,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\CheckSupervisorProfile::class,
+            \App\Http\Middleware\CheckPegawaiJabatan::class,
         ],
 
         'api' => [
@@ -66,5 +67,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'role' => \App\Http\Middleware\Role::class,
         'check.supervisor.profile' => \App\Http\Middleware\CheckSupervisorProfile::class,
+        'check.pegawai.jabatan' => \App\Http\Middleware\CheckPegawaiJabatan::class,
     ];
 }

@@ -14,7 +14,7 @@
         </li>
         <li class="nav-item">
             <a class="nav-link mega-dropdown-link d-flex align-items-center" href="{{ route('kehadiran.index') }}">
-                <i class="menu-icon tf-icons ri-circle-line me-2"></i> Kehadiran Pegawai
+                <i class="menu-icon tf-icons ri-circle-line me-2"></i> Kehadiran
             </a>
         </li>
     </ul>

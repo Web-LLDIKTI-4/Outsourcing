@@ -17,9 +17,15 @@ class Role
      */
     public function handle(Request $request, Closure $next, ...$roles)
     {
-        // Verifikasi apakah peran pengguna ada di antara peran yang diizinkan
+        // Flatten roles jika dikirim sebagai comma-separated string
+        $allowedRoles = [];
         foreach ($roles as $role) {
-            if (Auth::user()->role == $role) {
+            $allowedRoles = array_merge($allowedRoles, explode(',', $role));
+        }
+        
+        // Verifikasi apakah peran pengguna ada di antara peran yang diizinkan
+        foreach ($allowedRoles as $role) {
+            if (Auth::user()->role == trim($role)) {
                 return $next($request);
             }
         }

@@ -24,7 +24,7 @@
                   <ul  class="list-inline mb-0 d-flex align-items-center flex-wrap justify-content-sm-start justify-content-center gap-4">
                       @if (Auth::user()->role == 'supervisor')
                         <li class="list-inline-item">
-                          Jabatan : Supervisor
+                          Level : {{ ucfirst(Auth::user()->role) }}
                         </li>
                       @endif
                       <li class="list-inline-item">
@@ -129,11 +129,7 @@
                       aria-expanded="true"
                       data-bs-target="#accordionPayment-1"
                       aria-controls="accordionPayment-1">
-                      @if (Auth::user()->role == 'supervisor')
-                        Profil Supervisor
-                      @else
-                        Profil Nama
-                      @endif
+                      Profil Pengguna
                     </button>
                   </h2>
 
@@ -218,6 +214,12 @@
                           </x-button>
                       </form>
                     @else
+                      @if(!isset($user) || empty($user->jabatan_id))
+                          <div class="alert alert-warning" style="margin-bottom: 30px;">
+                            <strong><i class="ri-error-warning-line me-2"></i>Penting!</strong>
+                            <span class="alert-content">Mohon untuk melengkapi profil terlebih dahulu sebelum memulai aktifitas lain!</span>
+                          </div>
+                      @endif
                       <form method="post" class="ajax-form" action="{{ url('profile/update/' . Auth::user()->id) }}">
                         @csrf
                         @method('PUT')

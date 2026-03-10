@@ -34,22 +34,28 @@ class LogKehadiranController extends Controller
                                     ->where("user_id", Auth::user()->id)
                                     ->orderBy('tanggal', 'desc')->get();
             } elseif (Auth::user()->role == 'supervisor') {
-                $data = Kehadiran::with(['user', 'mentoring'])
-                                    ->whereHas('mentoring', function ($query) {
-                                        $query->where('supervisor_id', Auth::user()->id);
-                                    })
-                                    ->orderBy('tanggal', 'desc')->get()
-                                    ->sortBy(function($item) {
-                                        return strtolower($item->user->name ?? 'zzz');
-                                    })
-                                    ->values();
+                // Ambil data kehadiran pegawai yang di-mentoring + kehadiran supervisor sendiri
+                $pegawaiIds = \App\Models\Mentoring::where('supervisor_id', Auth::user()->id)
+                                    ->pluck('pegawai_id')
+                                    ->toArray();
+                
+                // Tambahkan ID supervisor sendiri
+                $pegawaiIds[] = Auth::user()->id;
+                
+                $data = Kehadiran::join('users', 'kehadiran.user_id', '=', 'users.id')
+                                    ->select('kehadiran.*')
+                                    ->whereIn('kehadiran.user_id', $pegawaiIds)
+                                    ->with('user')
+                                    ->orderBy('kehadiran.tanggal', 'desc')
+                                    ->orderBy('users.name', 'asc')
+                                    ->get();
             } else {
-                $data = Kehadiran::with('user')
-                                    ->orderBy('tanggal', 'desc')->get()
-                                    ->sortBy(function($item) {
-                                        return strtolower($item->user->name ?? 'zzz');
-                                    })
-                                    ->values();
+                $data = Kehadiran::join('users', 'kehadiran.user_id', '=', 'users.id')
+                                    ->select('kehadiran.*')
+                                    ->with('user')
+                                    ->orderBy('kehadiran.tanggal', 'desc')
+                                    ->orderBy('users.name', 'asc')
+                                    ->get();
             }
 
             $datatable = Datatables::of($data)
@@ -134,6 +140,23 @@ class LogKehadiranController extends Controller
         ]);
 
         $validator->after(function($validator) use ($request, $mode, $offices, $maxDistance) {
+            // Validasi waktu berdasarkan jabatan - hanya untuk pegawai
+            $user = Auth::user();
+            if ($user && $user->role === 'pegawai' && $user->jabatan) {
+                $jabatan = strtolower($user->jabatan->jabatan ?? '');
+                
+                // Jika bukan petugas keamanan, validasi rentang waktu 7-18 WIB
+                if ($jabatan !== 'petugas keamanan') {
+                    $currentHour = (int) date('H');
+                    $currentTime = date('H:i:s');
+                    
+                    // Waktu kerja: 06:00:00 sampai 18:00:00
+                    if ($currentTime < '06:00:00' || $currentTime > '18:00:00') {
+                        $validator->errors()->add('waktu', 'Absensi hanya dapat dilakukan antara jam 06:00 WIB sampai 18:00 WIB.');
+                    }
+                }
+            }
+            
             // Validasi jarak dari kantor
             if ($request->latitude && $request->longitude) {
                 $isWithinRange = false;
@@ -183,10 +206,6 @@ class LogKehadiranController extends Controller
             // Ambil error lokasi untuk ditampilkan di response message
             $lokasiError = $errors->first('lokasi');
             
-            // Hapus error lokasi dari errors object (karena akan ditampilkan di message)
-            $errorsArray = $errors->toArray();
-            unset($errorsArray['lokasi']);
-            
             // Buat message: prioritas lokasi > waktu > latitude > default
             if ($lokasiError) {
                 $message = $lokasiError;
@@ -200,11 +219,7 @@ class LogKehadiranController extends Controller
                 $message = 'Data gagal disimpan!';
             }
             
-            return response()->json([
-                'success' => false,
-                'message' => $message,
-                'errors' => $errorsArray
-            ], 200);
+            return redirect()->back()->with('error', $message);
         }
         $cekdata = Kehadiran::where("user_id", Auth::user()->id)
                             ->where("tanggal", date("Y-m-d"))
@@ -230,7 +245,7 @@ class LogKehadiranController extends Controller
             }
             
             $cekdata->update($data);
-            $message = 'Data kehadiran berhasil diperbarui.';
+            $message = 'Anda berhasil melakukan absensi pulang.';
         } else {
             //insert
             if($mode === "datang") {
@@ -250,10 +265,10 @@ class LogKehadiranController extends Controller
             }
 
             Kehadiran::create($data);
-            $message = 'Data kehadiran berhasil ditambahkan.';
+            $message = 'Anda berhasil melakukan absensi masuk.';
         }
 
-        return response()->json(['success'=>true,'message' => $message]);
+        return redirect()->back()->with('success', $message);
     }
 
     public function addizin(){
