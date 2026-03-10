@@ -205,14 +205,14 @@ class LogKehadiranController extends Controller
             if ($user && $user->role === 'pegawai' && $user->jabatan) {
                 $jabatan = strtolower($user->jabatan->jabatan ?? '');
                 
-                // Jika bukan petugas keamanan, validasi rentang waktu 7-18 WIB
+                // Jika bukan petugas keamanan dan bukan user id 12, validasi rentang waktu 7-20 WIB
                 if ($jabatan !== 'petugas keamanan' && Auth::id() !== 12) {
                     $currentHour = (int) date('H');
                     $currentTime = date('H:i:s');
                     
-                    // Waktu kerja: 06:00:00 sampai 18:00:00
-                    if ($currentTime < '06:00:00' || $currentTime > '18:00:00') {
-                        $validator->errors()->add('waktu', 'Absensi hanya dapat dilakukan antara jam 06:00 WIB sampai 18:00 WIB.');
+                    // Waktu kerja: 06:00:00 sampai 20:00:00
+                    if ($currentTime < '06:00:00' || $currentTime > '20:00:00') {
+                        $validator->errors()->add('waktu', 'Absensi hanya dapat dilakukan antara jam 06:00 WIB sampai 20:00 WIB.');
                     }
                 }
             }

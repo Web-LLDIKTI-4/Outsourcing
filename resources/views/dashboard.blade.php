@@ -148,10 +148,10 @@
             var currentMinute = now.getMinutes();
             var currentTime = currentHour + (currentMinute / 60);
             
-            // Waktu kerja: 06:00 sampai 18:00
-            if (currentTime < 6 || currentTime > 18) {
+            // Waktu kerja: 06:00 sampai 20:00
+            if (currentTime < 6 || currentTime > 20) {
                 if (waktuError) {
-                    waktuError.innerHTML = '<i class="ri-time-line"></i> Absensi hanya dapat dilakukan antara jam 06:00 - 18:00 WIB';
+                    waktuError.innerHTML = '<i class="ri-time-line"></i> Absensi hanya dapat dilakukan antara jam 06:00 - 20:00 WIB';
                 }
                 return false;
             } else {
@@ -171,8 +171,8 @@
         if (!checkWorkingHours()) {
             btnDatang.disabled = true;
             btnPulang.disabled = true;
-            btnDatang.title = 'Absensi hanya dapat dilakukan antara jam 06:00 - 18:00 WIB';
-            btnPulang.title = 'Absensi hanya dapat dilakukan antara jam 06:00 - 18:00 WIB';
+            btnDatang.title = 'Absensi hanya dapat dilakukan antara jam 06:00 - 20:00 WIB';
+            btnPulang.title = 'Absensi hanya dapat dilakukan antara jam 06:00 - 20:00 WIB';
             return;
         }
         
