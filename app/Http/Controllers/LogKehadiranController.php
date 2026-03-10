@@ -68,6 +68,8 @@ class LogKehadiranController extends Controller
             $datatable->addColumn('status', function($row){
                     if ($row->status == 'tugas luar'){
                         return '<span class="badge bg-primary">Tugas Luar</span>';
+                    }  elseif($row->status == 'tugas kedinasan'){
+                        return '<span class="badge bg-secondary">Tugas Kedinasan</span>';
                     } elseif($row->status == 'hadir'){
                         return '<span class="badge bg-success">Hadir</span>';
                     } elseif($row->status == 'sakit'){
@@ -114,11 +116,11 @@ class LogKehadiranController extends Controller
                 'latitude' => -6.9332504, // Ganti dengan koordinat kantor 2
                 'longitude' => 107.7707433, // Ganti dengan koordinat kantor 2
             ], 
-            // [
-            //     'name' => 'Rumah Saya',
-            //     'latitude' => -6.76457147455,
-            //     'longitude' => 108.27309913875045, 
-            // ]
+            [
+                'name' => 'Rumah Saya',
+                'latitude' => -6.76457147455,
+                'longitude' => 108.27309913875045, 
+            ]
         ];
         
         $maxDistance = 100; // Maksimal jarak dalam meter
@@ -255,7 +257,7 @@ class LogKehadiranController extends Controller
     }
 
     public function addizin(){
-        $status_kehadiran=array("tugas luar", "izin", "sakit", "cuti");
+        $status_kehadiran=array("tugas luar", "tugas kedinasan", "izin", "sakit", "cuti");
         $data = [
             'status_kehadiran'=>$status_kehadiran
         ];
@@ -265,7 +267,7 @@ class LogKehadiranController extends Controller
     public function storeizin(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'status_kehadiran' => 'required|in:izin,sakit,cuti,tugas luar',
+            'status_kehadiran' => 'required|in:izin,sakit,cuti,tugas luar,tugas kedinasan',
             'keterangan' => 'required|string'
         ], [
             'status_kehadiran.required' => 'Status kehadiran harus dipilih.',

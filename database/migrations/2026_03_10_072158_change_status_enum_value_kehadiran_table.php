@@ -14,7 +14,7 @@ return new class extends Migration
      */
     public function up()
     {
-        DB::statement("ALTER TABLE kehadiran MODIFY COLUMN status ENUM('hadir', 'izin', 'sakit', 'cuti', 'tugas luar')");
+        DB::statement("ALTER TABLE kehadiran MODIFY COLUMN status ENUM('hadir', 'izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan')");
     }
 
     /**

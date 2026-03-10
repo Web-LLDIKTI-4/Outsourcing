@@ -189,13 +189,13 @@
         <div class="d-flex flex-column flex-md-row gap-5">
             <div class="card col">
                 <div class="card-body">
-                    @if($data && in_array($data->status, ['hadir', 'izin', 'sakit', 'cuti', 'tugas luar']))
+                    @if($data && in_array($data->status, ['hadir', 'izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
                         <button class="btn btn-sm btn-secondary" disabled><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</button>
                     @else
                         <a class="btn btn-sm btn-primary modalButton" href="#modalku" data-bs-toggle="modal" data-src="{{ route('kehadiran.addizin') }}" title="Laporan Izin"><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</a>
                     @endif
                     
-                    @if ($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar']))
+                    @if ($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
                         <button class="btn btn-sm btn-secondary" disabled>
                             <i class="ri-add-line me-3"></i> 
                             Tambah Log Harian Pegawai
@@ -210,7 +210,7 @@
                     <div class="divider">
                         <div class="divider-text"><h4><i class="ri-calendar-todo-line"></i> {{ date("Y-m-d") }}</h4></div>
                     </div>
-                    @if($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar']))
+                    @if($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
                         <div class="alert alert-info d-flex align-items-center mb-3" role="alert">
                             <i class="ri-information-line me-2"></i>
                             <div>Anda sudah mengajukan <strong>{{ ucfirst($data->status) }}</strong> untuk hari ini.</div>
@@ -230,7 +230,7 @@
                                     <input type="hidden" name="mode" value="datang">
                                     <input type="hidden" name="latitude" id="latitude-datang">
                                     <input type="hidden" name="longitude" id="longitude-datang">
-                                    <button type="submit" id="btnSubmit_form-datang" disabled @if($data && $data->waktu_masuk) data-already-filled="true" @endif @if($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar'])) data-izin="true" @endif class="btn btn-sm btn-primary"><i class="ri-time-line pe-1"></i> Datang</button>
+                                    <button type="submit" id="btnSubmit_form-datang" disabled @if($data && $data->waktu_masuk) data-already-filled="true" @endif @if($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan'])) data-izin="true" @endif class="btn btn-sm btn-primary"><i class="ri-time-line pe-1"></i> Datang</button>
                                 </form>
                             </div>
                             <div class="col">
@@ -241,7 +241,7 @@
                                     <input type="hidden" name="mode" value="pulang">
                                     <input type="hidden" name="latitude" id="latitude-pulang">
                                     <input type="hidden" name="longitude" id="longitude-pulang">
-                                    <button type="submit" id="btnSubmit_form-pulang" disabled @if($data && $data->waktu_pulang) data-already-filled="true" @endif @if(!$data || !$data->waktu_masuk) data-no-checkin="true" @endif @if($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar'])) data-izin="true" @endif class="btn btn-sm btn-danger"> <i class="ri-time-line pe-1"></i> Pulang</button>
+                                    <button type="submit" id="btnSubmit_form-pulang" disabled @if($data && $data->waktu_pulang) data-already-filled="true" @endif @if(!$data || !$data->waktu_masuk) data-no-checkin="true" @endif @if($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan'])) data-izin="true" @endif class="btn btn-sm btn-danger"> <i class="ri-time-line pe-1"></i> Pulang</button>
                                 </form>
                             </div>
                         </div>
