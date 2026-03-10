@@ -32,12 +32,6 @@
     @if (Auth::user()->role == 'admin')
         <x-dashboard-page.admin 
         :data="[
-            'kehadiranHadir' => $kehadiranHadir,
-            'kehadiranIzin' => $kehadiranIzin,
-            'kehadiranSakit' => $kehadiranSakit,
-            'kehadiranCuti' => $kehadiranCuti,
-            'kehadiranTugasLuar' => $kehadiranTugasLuar,
-            'kehadiranTugasKedinasan' => $kehadiranTugasKedinasan,
             'kehadiranHadirSupervisor' => $kehadiranHadirSupervisor,
             'kehadiranIzinSupervisor' => $kehadiranIzinSupervisor,
             'kehadiranSakitSupervisor' => $kehadiranSakitSupervisor,

@@ -3,13 +3,6 @@
 ])
 
 @php
-    $kehadiranHadir = $data['kehadiranHadir'] ?? 0;
-    $kehadiranIzin = $data['kehadiranIzin'] ?? 0;
-    $kehadiranSakit = $data['kehadiranSakit'] ?? 0;
-    $kehadiranCuti = $data['kehadiranCuti'] ?? 0;
-    $kehadiranTugasLuar = $data['kehadiranTugasLuar'] ?? 0;
-    $kehadiranTugasKedinasan = $data['kehadiranTugasKedinasan'] ?? 0;
-    
     // Data kehadiran terpisah untuk supervisor
     $kehadiranHadirSupervisor = $data['kehadiranHadirSupervisor'] ?? 0;
     $kehadiranIzinSupervisor = $data['kehadiranIzinSupervisor'] ?? 0;

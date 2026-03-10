@@ -224,8 +224,8 @@ class LogKehadiranController extends Controller
                 }
             }
             
-            // Validasi jarak dari kantor
-            if ($request->latitude && $request->longitude) {
+            // Validasi jarak dari kantor - kecuali untuk user id 12
+            if ($request->latitude && $request->longitude && Auth::id() !== 12) {
                 $isWithinRange = false;
                 $closestOffice = null;
                 $closestDistance = PHP_INT_MAX;
