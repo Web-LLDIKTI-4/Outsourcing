@@ -132,6 +132,13 @@ class LogKehadiranController extends Controller
                     return date("d-m-Y",strtotime($row->tanggal));
                 });
             
+            // Tambahkan kolom nama_pegawai untuk admin dan supervisor
+            if (in_array(Auth::user()->role, ['admin', 'supervisor'])) {
+                $datatable->addColumn('nama_pegawai', function ($row) {
+                    return $row->user->name ?? '-';
+                });
+            }
+            
             $datatable->addColumn('status', function($row){
                     if ($row->status == 'tugas luar'){
                         return '<span class="badge bg-primary">Tugas Luar</span>';
@@ -144,7 +151,7 @@ class LogKehadiranController extends Controller
                     } elseif($row->status == 'izin'){
                         return '<span class="badge bg-info">Izin</span>';
                     } elseif($row->status == 'cuti'){
-                        return '<span class="badge bg-danger">Tidak Hadir</span>';
+                        return '<span class="badge bg-danger">Cuti</span>';
                     } else {
                         return '<span class="badge bg-secondary">-</span>';
                     }
