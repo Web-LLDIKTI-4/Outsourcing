@@ -110,7 +110,6 @@ class LogKehadiranController extends Controller
     {
         $mode = $request->mode;
         
-        // Koordinat kantor 1 - LLDIKTI Wilayah IV
         $offices = [
             [
                 'name' => 'LLDIKTI Wilayah IV',
@@ -119,14 +118,9 @@ class LogKehadiranController extends Controller
             ],
             [
                 'name' => 'Gedung Diklat LLDIKTI Wilayah IV',
-                'latitude' => -6.9332504, // Ganti dengan koordinat kantor 2
-                'longitude' => 107.7707433, // Ganti dengan koordinat kantor 2
-            ], 
-            [
-                'name' => 'Rumah Saya',
-                'latitude' => -6.76457147455,
-                'longitude' => 108.27309913875045, 
-            ]
+                'latitude' => -6.9332504,
+                'longitude' => 107.7707433,
+            ],
         ];
         
         $maxDistance = 100; // Maksimal jarak dalam meter
