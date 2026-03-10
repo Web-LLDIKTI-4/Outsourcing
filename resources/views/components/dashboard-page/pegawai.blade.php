@@ -21,7 +21,7 @@
                 @if($data && in_array($data->status, ['hadir', 'izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
                     <button class="btn btn-sm btn-secondary" disabled><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</button>
                 @else
-                    <a class="btn btn-sm btn-primary modalButton" href="#modalku" data-bs-toggle="modal" data-src="{{ route('kehadiran.addizin') }}" title="Laporan Izin"><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</a>
+                    <a class="btn btn-sm btn-info modalButton" href="#modalku" data-bs-toggle="modal" data-src="{{ route('kehadiran.addizin') }}" title="Laporan Izin"><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</a>
                 @endif
                 
                 @if ($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
@@ -30,7 +30,7 @@
                         Tambah Log Harian Pegawai
                     </button>
                 @else
-                    <x-button class="btn-sm btn-success" modal="modalku" modalSrc="{{ route('log-harian.add') }}" title="Tambah Log Harian Pegawai">
+                    <x-button class="btn-sm" modal="modalku" style="background-color: #000000; color: white;" modalSrc="{{ route('log-harian.add') }}" title="Tambah Log Harian Pegawai">
                         <i class="ri-add-line me-3"></i> 
                         Tambah Log Harian Pegawai
                     </x-button>
