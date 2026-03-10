@@ -52,10 +52,8 @@ class LogHarianController extends Controller
                 $users = collect([]);
             }
 
-            // Sort by user name ASC, then by jabatan name ASC
-            $users = $users->sortBy([
-                ['name', 'asc']
-            ])->values();
+            // Sort by user name ASC only
+            $users = $users->sortBy('name')->values();
 
             return DataTables::of($users)
                 ->addIndexColumn()
@@ -125,7 +123,9 @@ class LogHarianController extends Controller
                 return DataTables::of(collect([]))->make(true);
             }
             
-            $data = LogHarian::where('user_id', $user->id)->get();
+            $data = LogHarian::where('user_id', $user->id)
+                ->orderBy('tanggal', 'desc')
+                ->get();
             $isPegawai = Auth::user()->role === 'pegawai';
 
             $datatable = DataTables::of($data)
