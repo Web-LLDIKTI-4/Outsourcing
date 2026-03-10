@@ -103,12 +103,12 @@ class LogKehadiranController extends Controller
         // Koordinat kantor 1 - LLDIKTI Wilayah IV
         $offices = [
             [
-                'name' => 'Kantor 1',
+                'name' => 'LLDIKTI Wilayah IV',
                 'latitude' => -6.8992448,
                 'longitude' => 107.6377182,
             ],
             [
-                'name' => 'Kantor 2',
+                'name' => 'Gedung Diklat LLDIKTI Wilayah IV',
                 'latitude' => -6.9332504, // Ganti dengan koordinat kantor 2
                 'longitude' => 107.7707433, // Ganti dengan koordinat kantor 2
             ]
@@ -128,6 +128,7 @@ class LogKehadiranController extends Controller
             // Validasi jarak dari kantor
             if ($request->latitude && $request->longitude) {
                 $isWithinRange = false;
+                $closestOffice = null;
                 $closestDistance = PHP_INT_MAX;
                 
                 // Cek jarak ke semua kantor
@@ -139,9 +140,10 @@ class LogKehadiranController extends Controller
                         $office['longitude']
                     );
                     
-                    // Simpan jarak terdekat
+                    // Simpan kantor terdekat
                     if ($distance < $closestDistance) {
                         $closestDistance = $distance;
+                        $closestOffice = $office['name'];
                     }
                     
                     // Jika dalam jangkauan salah satu kantor, izinkan
@@ -152,7 +154,7 @@ class LogKehadiranController extends Controller
                 }
 
                 if (!$isWithinRange) {
-                    $validator->errors()->add('lokasi', 'Anda berada di luar jangkauan kantor. Jarak terdekat: ' . round($closestDistance) . ' meter dari kantor.');
+                    $validator->errors()->add('lokasi', 'Anda berada di luar jangkauan kantor. Jarak terdekat ke ' . $closestOffice . ': ' . round($closestDistance) . ' meter.');
                 }
             }
 
