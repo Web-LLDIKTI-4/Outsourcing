@@ -100,9 +100,19 @@ class LogKehadiranController extends Controller
     {
         $mode = $request->mode;
         
-        // Koordinat kantor LLDIKTI Wilayah IV
-        $officeLatitude = -6.8992448;
-        $officeLongitude = 107.6377182;
+        // Koordinat kantor 1 - LLDIKTI Wilayah IV
+        $offices = [
+            [
+                'name' => 'Kantor 1',
+                'latitude' => -6.8992448,
+                'longitude' => 107.6377182,
+            ],
+            [
+                'name' => 'Kantor 2',
+                'latitude' => -6.9332504, // Ganti dengan koordinat kantor 2
+                'longitude' => 107.7707433, // Ganti dengan koordinat kantor 2
+            ]
+        ];
         
         $maxDistance = 100; // Maksimal jarak dalam meter
 
@@ -114,18 +124,35 @@ class LogKehadiranController extends Controller
             'longitude.required' => 'Lokasi tidak terdeteksi. Aktifkan GPS Anda.',
         ]);
 
-        $validator->after(function($validator) use ($request, $mode, $officeLatitude, $officeLongitude, $maxDistance) {
+        $validator->after(function($validator) use ($request, $mode, $offices, $maxDistance) {
             // Validasi jarak dari kantor
             if ($request->latitude && $request->longitude) {
-                $distance = $this->calculateDistance(
-                    $request->latitude,
-                    $request->longitude,
-                    $officeLatitude,
-                    $officeLongitude
-                );
+                $isWithinRange = false;
+                $closestDistance = PHP_INT_MAX;
+                
+                // Cek jarak ke semua kantor
+                foreach ($offices as $office) {
+                    $distance = $this->calculateDistance(
+                        $request->latitude,
+                        $request->longitude,
+                        $office['latitude'],
+                        $office['longitude']
+                    );
+                    
+                    // Simpan jarak terdekat
+                    if ($distance < $closestDistance) {
+                        $closestDistance = $distance;
+                    }
+                    
+                    // Jika dalam jangkauan salah satu kantor, izinkan
+                    if ($distance <= $maxDistance) {
+                        $isWithinRange = true;
+                        break;
+                    }
+                }
 
-                if ($distance > $maxDistance) {
-                    $validator->errors()->add('lokasi', 'Anda berada di luar jangkauan kantor. Jarak Anda: ' . round($distance) . ' meter dari kantor.');
+                if (!$isWithinRange) {
+                    $validator->errors()->add('lokasi', 'Anda berada di luar jangkauan kantor. Jarak terdekat: ' . round($closestDistance) . ' meter dari kantor.');
                 }
             }
 
