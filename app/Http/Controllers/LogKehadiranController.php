@@ -182,11 +182,11 @@ class LogKehadiranController extends Controller
                 'latitude' => -6.9332504,
                 'longitude' => 107.7707433,
             ],
-            [
-                'name' => 'Rumah Saya',
-                'latitude' => -6.764743,
-                'longitude' => 108.273090,
-            ],
+            // [
+            //     'name' => 'Rumah Saya',
+            //     'latitude' => -6.764743,
+            //     'longitude' => 108.273090,
+            // ],
         ];
         
         $maxDistance = 100; // Maksimal jarak dalam meter
