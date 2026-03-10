@@ -141,11 +141,13 @@
             </div>
             @if (Auth::check() && Auth::user()->role === 'supervisor')
                 <hr />
-                @if($dataKehadiran && in_array($dataKehadiran->status, ['hadir', 'izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
-                    <button class="btn btn-sm btn-secondary" disabled><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</button>
-                @else
-                    <a class="btn btn-sm btn-primary modalButton" href="#modalku" data-bs-toggle="modal" data-src="{{ route('kehadiran.addizin') }}" title="Laporan Izin"><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</a>
-                @endif
+                <div class="d-flex flex-column flex-md-row gap-3">
+                    @if($dataKehadiran && in_array($dataKehadiran->status, ['hadir', 'izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
+                        <button class="btn btn-sm btn-secondary" disabled><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</button>
+                    @else
+                        <a class="btn btn-sm btn-primary modalButton" href="#modalku" data-bs-toggle="modal" data-src="{{ route('kehadiran.addizin') }}" title="Laporan Izin"><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</a>
+                    @endif
+                </div>
                 
                 <div class="divider">
                     <div class="divider-text"><h4><i class="ri-calendar-todo-line"></i> {{ date("Y-m-d") }}</h4></div>

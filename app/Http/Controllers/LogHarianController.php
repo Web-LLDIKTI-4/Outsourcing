@@ -140,7 +140,12 @@ class LogHarianController extends Controller
                     return formatText($row->satuan);
                 })
                 ->addColumn('deskripsi', function ($row) {
-                    return formatText($row->deskripsi);
+                    if ($row->image) {
+                        $imageUrl = asset('storage/log-harian-images/' . $row->image);
+                        return '<div>' . formatText($row->deskripsi) . '</div><div class="mt-2"><a href="' . $imageUrl . '" target="_blank"><img src="' . $imageUrl . '" alt="Image" style="max-width: 100px; max-height: 100px;"></a></div>';
+                    } else {
+                        return formatText($row->deskripsi) . '<br /> <br /> <div class="text-muted"><i>(Tidak ada gambar)</i></div>';
+                    }
                 });
             
             if ($isPegawai) {
@@ -165,35 +170,63 @@ class LogHarianController extends Controller
 
     public function store(Request $request)
     {
+        // Validasi apakah hari ini sudah ada log
+        $todayLog = LogHarian::where('user_id', Auth::user()->id)
+            ->whereDate('tanggal', now()->toDateString())
+            ->exists();
+        
+        if ($todayLog) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda sudah mengisi log harian untuk hari ini!'
+            ], 200);
+        }
+        
         $validator = Validator::make($request->all(), [
             'deskripsi' => 'required',
-            'tanggal' => 'required',
-            'volume' => 'required|numeric', // Validasi numerik
+            'volume' => 'required|numeric',
             'satuan' => 'required',
+            'image' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:5120',
         ], [
             'deskripsi.required' => 'Deskripsi harus di isi.',
-            'tanggal.required' => 'Tanggal harus di isi.',
             'volume.required' => 'Volume harus di isi.',
             'volume.numeric' => 'Volume harus berupa angka.',
             'satuan.required' => 'Satuan harus di isi.',
+            'image.image' => 'File harus berupa gambar.',
+            'image.mimes' => 'Format gambar harus jpeg, jpg, png, atau gif.',
+            'image.max' => 'Ukuran gambar maksimal 5MB.',
         ]);
         
         if ($validator->fails()) {
             return response()->json(['success'=>false,'message'=>'Data gagal disimpan!','errors' => $validator->errors()], 200);
         }
 
-        // Jika validasi berhasil, lanjutkan dengan menyimpan data ke dalam database
-        $data =[
+        // Handle image upload
+        $imageName = null;
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+            
+            // Create directory if not exists
+            $destinationPath = public_path('storage/log-harian-images');
+            if (!file_exists($destinationPath)) {
+                mkdir($destinationPath, 0755, true);
+            }
+            
+            // Move image to public/storage/log-harian-images
+            $image->move($destinationPath, $imageName);
+        }
+
+        // Simpan data ke database menggunakan create() agar timestamps otomatis
+        LogHarian::create([
             'user_id' => Auth::user()->id,
-            'tanggal'=>$request->tanggal,
-            'deskripsi'=>$request->deskripsi,
-            'volume'=>$request->volume,
-            'satuan'=>$request->satuan,
-            'tautan'=>$request->tautan,
-        ];
-        LogHarian::insert($data);
+            'tanggal' => now(),
+            'deskripsi' => $request->deskripsi,
+            'volume' => $request->volume,
+            'satuan' => $request->satuan,
+            'image' => $imageName,
+        ]);
         
-        //insert data dan tampilkan pesan
         return responseSuccess('Log kegiatan berhasil disimpan');
     }
 
@@ -211,20 +244,21 @@ class LogHarianController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'deskripsi' => 'required',
-            'tanggal' => 'required',
             'volume' => 'required|numeric', // Validasi numerik
             'satuan' => 'required',
+            'image' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:5120', // Maksimal 5MB (5120 KB)
         ], [
             'deskripsi.required' => 'Deskripsi harus di isi.',
-            'tanggal.required' => 'Tanggal harus di isi.',
             'volume.required' => 'Volume harus di isi.',
             'volume.numeric' => 'Volume harus berupa angka.',
             'satuan.required' => 'Satuan harus di isi.',
+            'image.image' => 'File harus berupa gambar.',
+            'image.mimes' => 'Format gambar harus jpeg, jpg, png, atau gif.',
+            'image.max' => 'Ukuran gambar maksimal 5MB.',
         ]);
         
         $validator->after(function($validator) use ($request, $id) {
             $cekdata = LogHarian::where("deskripsi",$request->deskripsi)
-                        ->where("tanggal",$request->tanggal)
                         ->where("user_id",Auth::user()->id)
                         ->where("id", "!=", $id)
                         ->exists(); // Menggunakan exists() untuk mengecek keberadaan data
@@ -251,11 +285,36 @@ class LogHarianController extends Controller
             ], 404); // Menggunakan status kode 404 untuk menunjukkan bahwa data tidak ditemukan
         }
 
-        $dataup->tanggal = $request->tanggal; // Update data
+        // Handle image upload
+        if ($request->hasFile('image')) {
+            // Delete old image if exists
+            if ($dataup->image) {
+                $oldImagePath = public_path('storage/log-harian-images/' . $dataup->image);
+                if (file_exists($oldImagePath)) {
+                    unlink($oldImagePath);
+                }
+            }
+            
+            // Upload new image
+            $image = $request->file('image');
+            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+            
+            // Create directory if not exists
+            $destinationPath = public_path('storage/log-harian-images');
+            if (!file_exists($destinationPath)) {
+                mkdir($destinationPath, 0755, true);
+            }
+            
+            // Move image to public/storage/log-harian-images
+            $image->move($destinationPath, $imageName);
+            
+            $dataup->image = $imageName;
+        }
+
+        // Tanggal tidak diupdate, tetap menggunakan tanggal awal
         $dataup->deskripsi = $request->deskripsi; // Update data
         $dataup->volume = $request->volume; // Update data
         $dataup->satuan = $request->satuan; // Update data
-        $dataup->tautan = $request->tautan; // Update data
         $dataup->save();
 
         //insert data dan tampilkan pesan
@@ -266,7 +325,21 @@ class LogHarianController extends Controller
     }
 
     public function destroy(String $id){
-        LogHarian::find($id)->delete();
+        $logHarian = LogHarian::find($id);
+        
+        if ($logHarian) {
+            // Delete image file if exists
+            if ($logHarian->image) {
+                $imagePath = public_path('storage/log-harian-images/' . $logHarian->image);
+                if (file_exists($imagePath)) {
+                    unlink($imagePath);
+                }
+            }
+            
+            // Delete record
+            $logHarian->delete();
+        }
+        
         // Beri respons berhasil
         return responseSuccess('Data berhasil dihapus');
     }

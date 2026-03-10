@@ -9,7 +9,7 @@ class LogHarian extends Model
 {
     protected $table = 'log_harian';
     protected $guarded = [];
-    protected $fillable = ['user_id', 'tanggal', 'deskripsi', 'volume', 'satuan', 'tautan'];
+    protected $fillable = ['user_id', 'tanggal', 'deskripsi', 'volume', 'satuan', 'image'];
     
     public function user()
     {

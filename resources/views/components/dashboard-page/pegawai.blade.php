@@ -17,23 +17,25 @@
 <div class="d-flex flex-column flex-md-row gap-5">
     <div class="card col">
         <div class="card-body">
-            @if($data && in_array($data->status, ['hadir', 'izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
-                <button class="btn btn-sm btn-secondary" disabled><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</button>
-            @else
-                <a class="btn btn-sm btn-primary modalButton" href="#modalku" data-bs-toggle="modal" data-src="{{ route('kehadiran.addizin') }}" title="Laporan Izin"><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</a>
-            @endif
-            
-            @if ($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
-                <button class="btn btn-sm btn-secondary" disabled>
-                    <i class="ri-add-line me-3"></i> 
-                    Tambah Log Harian Pegawai
-                </button>
-            @else
-                <x-button class="btn-sm btn-success" modal="modalku" modalSrc="{{ route('log-harian.add') }}" title="Tambah Log Harian Pegawai">
-                    <i class="ri-add-line me-3"></i> 
-                    Tambah Log Harian Pegawai
-                </x-button>
-            @endif
+            <div class="d-flex flex-column flex-md-row gap-3">
+                @if($data && in_array($data->status, ['hadir', 'izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
+                    <button class="btn btn-sm btn-secondary" disabled><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</button>
+                @else
+                    <a class="btn btn-sm btn-primary modalButton" href="#modalku" data-bs-toggle="modal" data-src="{{ route('kehadiran.addizin') }}" title="Laporan Izin"><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</a>
+                @endif
+                
+                @if ($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
+                    <button class="btn btn-sm btn-secondary" disabled>
+                        <i class="ri-add-line me-3"></i> 
+                        Tambah Log Harian Pegawai
+                    </button>
+                @else
+                    <x-button class="btn-sm btn-success" modal="modalku" modalSrc="{{ route('log-harian.add') }}" title="Tambah Log Harian Pegawai">
+                        <i class="ri-add-line me-3"></i> 
+                        Tambah Log Harian Pegawai
+                    </x-button>
+                @endif
+            </div>
             
             <div class="divider">
                 <div class="divider-text"><h4><i class="ri-calendar-todo-line"></i> {{ date("Y-m-d") }}</h4></div>

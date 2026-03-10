@@ -111,12 +111,51 @@ $(function(){
             btnSubmit = form.find('button[type="submit"]');
         }
         var btnHtml = btnSubmit.html();
-        var dString = form.serialize();
-
-        $.ajax({
+        
+        // Check if form has file input or enctype multipart/form-data
+        var hasFileInput = form.find('input[type="file"]').length > 0;
+        var hasMultipartEnctype = form.attr('enctype') === 'multipart/form-data' || form[0].enctype === 'multipart/form-data';
+        var hasFileUpload = hasFileInput || hasMultipartEnctype;
+        
+        console.log('=== AJAX FORM DEBUG ===');
+        console.log('Has file input:', hasFileInput);
+        console.log('Has multipart enctype:', hasMultipartEnctype);
+        console.log('Form enctype attr:', form.attr('enctype'));
+        console.log('Form[0] enctype:', form[0].enctype);
+        console.log('Will use FormData:', hasFileUpload);
+        
+        var formData;
+        
+        if (hasFileUpload) {
+            formData = new FormData(form[0]);
+            console.log('✓ Using FormData');
+            
+            // Log FormData contents (for debugging)
+            console.log('FormData contents:');
+            for (var pair of formData.entries()) {
+                if (pair[1] instanceof File) {
+                    console.log('  ' + pair[0] + ': [File] ' + pair[1].name + ' (' + pair[1].size + ' bytes)');
+                } else {
+                    console.log('  ' + pair[0] + ': ' + pair[1]);
+                }
+            }
+            
+            // Laravel requires _method field for PUT/PATCH in FormData
+            var method = form.find('input[name="_method"]').val();
+            if (method && (method.toUpperCase() === 'PUT' || method.toUpperCase() === 'PATCH')) {
+                formData.set('_method', method);
+                console.log('Method set to:', method);
+            }
+        } else {
+            formData = form.serialize();
+            console.log('✓ Using serialize');
+            console.log('Serialized data:', formData);
+        }
+        
+        var ajaxSettings = {
             type: 'post',
             url: action,
-            data: dString,
+            data: formData,
             beforeSend: function() {
                 btnSubmit.prop("disabled", true);
                 btnSubmit.html("<span class='spinner-grow spinner-grow-sm me-2' role='status'></span> loading...");
@@ -151,7 +190,17 @@ $(function(){
                 console.log(xhr.status + "\n" + xhr.responseText + "\n" + thrownError);
                 toastr.error('Terjadi kesalahan saat menyimpan data');
             }
-        });
+        };
+        
+        // Add FormData specific settings if file upload detected
+        if (hasFileUpload) {
+            ajaxSettings.processData = false;
+            ajaxSettings.contentType = false;
+            console.log('✓ processData: false, contentType: false');
+        }
+        
+        console.log('=== SENDING REQUEST ===');
+        $.ajax(ajaxSettings);
     });
 
     // Global file upload form handler (for import, etc.)
@@ -182,12 +231,14 @@ $(function(){
             success: function(ret){
                 var msg = ret.message || ret.messages;
                 if(ret.success == true){
-                    toastr.success(msg);
-                    $('#modalku').modal('hide');
                     // Reload DataTable if exists
                     if ($('#' + tableId).length && $.fn.DataTable.isDataTable('#' + tableId)) {
                         $('#' + tableId).DataTable().ajax.reload();
                     }
+                    toastr.success(msg);
+                    // Close modal if exists
+                    $('#modalku').modal('hide');
+                    
                     // Reload content via jQuery.load() if reload-url specified
                     if (reloadUrl && $('#' + reloadTarget).length) {
                         $('#' + reloadTarget).load(reloadUrl);

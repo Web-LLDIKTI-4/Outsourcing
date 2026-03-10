@@ -1,13 +1,13 @@
-<form class="ajax-form" method="post" action="{{ route('log-harian.store') }}">
+<form id="form-log-harian-tambah" method="post" action="{{ route('log-harian.store') }}" enctype="multipart/form-data">
     @csrf
     @method('POST')
-    
-    <div class="form-group form-floating form-floating-outline mb-6">
-        <input type="datetime-local" name="tanggal" class="form-control form-control-sm">
-        <label>Tanggal</label>
-        <span id="tanggal_error" class="text-danger"></span>
-    </div>
-    <div class="alert alert-solid-info d-flex align-items-center">
+        
+        {{-- <div class="form-group form-floating form-floating-outline mb-6">
+            <input type="datetime-local" name="tanggal" class="form-control form-control-sm">
+            <label>Tanggal</label>
+            <span id="tanggal_error" class="text-danger"></span>
+        </div> --}}
+        <div class="alert alert-solid-info d-flex align-items-center">
         <span class="alert-icon rounded">
             <i class="ri-error-warning-line ri-22px"></i>
         </span>
@@ -32,11 +32,13 @@
             <span id="satuan_error" class="text-danger"></span>
         </div>
     </div>
-    <div class="alert alert-solid-info d-flex align-items-center">Keterangan : Tautan dokumentasi kegiatan dalam bentuk google drive atau media sosial</div>
+    <div class="alert alert-solid-info d-flex align-items-center">Keterangan : Upload gambar dokumentasi kegiatan (Opsional, Maksimal 5MB)</div>
 
-    <div class="form-group form-floating form-floating-outline mb-6">
-        <input type="text" class="form-control" name="tautan">
-        <label>Tautan Dokumen</label>
+    <div class="form-group mb-6">
+        <label class="form-label">Gambar Dokumentasi (Opsional)</label>
+        <input type="file" class="form-control" name="image" accept="image/*">
+        <small class="text-muted">Format: JPG, JPEG, PNG, GIF. Maksimal 5MB</small>
+        <span id="image_error" class="text-danger"></span>
     </div>
     <hr/>
     <x-button type="submit" id="btnSubmit_form-tambah" class="btn-primary">
@@ -44,36 +46,67 @@
         Simpan
     </x-button>
 </form>
-        
-{{-- <script>
-    $(function(){
 
-    $('.summernote').summernote({
-        toolbar: [
-            ['style', ['bold', 'italic', 'underline', 'clear']],
-            ['font', ['strikethrough', 'superscript', 'subscript']],
-            ['para', ['ul', 'ol', 'paragraph']],
-            ['height', ['height']],
-            ['misc', ['undo', 'redo']],
-            // Anda tidak perlu menyertakan 'insert' di sini
-        ],
-        callbacks: {
-            onKeyup: function() {
-                var text = $(this).summernote('code');
-                var wordCount = text.replace(/(<([^>]+)>)/ig,"").trim().split(/\s+/).length;
-                $('#wordCount').text("Jumlah kata: " + wordCount);
+<script>
+$(document).ready(function() {
+    $('#form-log-harian-tambah').on('submit', function(e) {
+        e.preventDefault();
+        
+        var form = $(this);
+        var formData = new FormData(this);
+        var btnSubmit = $('#btnSubmit_form-tambah');
+        var btnHtml = btnSubmit.html();
+        
+        // Clear previous errors
+        $('.errors-message').remove();
+        
+        $.ajax({
+            url: form.attr('action'),
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            beforeSend: function() {
+                btnSubmit.prop('disabled', true);
+                btnSubmit.html("<span class='spinner-grow spinner-grow-sm me-2' role='status'></span> loading...");
             },
-            onPaste: function (e) {
-                var bufferText = ((e.originalEvent || e).clipboardData || window.clipboardData).getData('text/html');
-                e.preventDefault();
-                var div = $('<div></div>');
-                div.html(bufferText);
-                div.find('*').removeAttr('style');
-                setTimeout(function () {
-                    document.execCommand('insertHtml', false, div.html());
-                }, 10);
+            complete: function() {
+                btnSubmit.prop('disabled', false);
+                btnSubmit.html(btnHtml);
+            },
+            success: function(response) {
+                if (response.success) {
+                    toastr.success(response.message || 'Data berhasil disimpan');
+                    
+                    // Reload DataTable if exists
+                    if ($('#dataTable').length && $.fn.DataTable.isDataTable('#dataTable')) {
+                        $('#dataTable').DataTable().ajax.reload();
+                    }
+                    
+                    // Close modal
+                    $('#modalku').modal('hide');
+                    
+                    // Reset form
+                    form[0].reset();
+                } else {
+                    toastr.warning(response.message || 'Terjadi kesalahan');
+                    
+                    // Display validation errors
+                    if (response.errors) {
+                        $.each(response.errors, function(key, value) {
+                            var inputField = $('[name="' + key + '"]');
+                            inputField.after('<span class="errors-message text-danger">' + value[0] + '</span>');
+                            inputField.on('focus', function() {
+                                $(this).siblings('.errors-message').remove();
+                            });
+                        });
+                    }
+                }
+            },
+            error: function(xhr, status, error) {
+                toastr.error('Terjadi kesalahan saat menyimpan data');
             }
-        }
+        });
     });
 });
-</script> --}}
+</script>
