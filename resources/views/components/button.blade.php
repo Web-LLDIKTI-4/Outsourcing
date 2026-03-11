@@ -5,6 +5,7 @@
     'class' => 'btn-primary',
     'icon' => null,
     'title' => null,
+    'disabled' => false,
     // Delete button attributes
     'deleteId' => null,
     'deleteUrl' => null,
@@ -44,7 +45,7 @@
 @endphp
 
 @if ($type == 'button' || $type == 'submit' || $isModal)
-    <button type="{{ $isModal ? 'button' : $type }}" id="{{ $id }}" {{ $attributes }}>
+    <button type="{{ $isModal ? 'button' : $type }}" id="{{ $id }}" {{ $attributes }} @if($disabled) disabled @endif>
         @if ($icon)<i class="{{ $icon }}"></i>@endif
         {{ $slot }}
     </button>

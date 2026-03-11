@@ -183,11 +183,15 @@ class LogHarianController extends Controller
         }
         
         $validator = Validator::make($request->all(), [
+            'tanggal' => 'required|date|before_or_equal:today',
             'deskripsi' => 'required',
             'volume' => 'required|numeric',
             'satuan' => 'required',
             'image' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:5120',
         ], [
+            'tanggal.required' => 'Tanggal harus di isi.',
+            'tanggal.date' => 'Tanggal harus berupa tanggal yang valid.',
+            'tanggal.before_or_equal' => 'Tanggal tidak boleh melebihi hari ini.',
             'deskripsi.required' => 'Deskripsi harus di isi.',
             'volume.required' => 'Volume harus di isi.',
             'volume.numeric' => 'Volume harus berupa angka.',
@@ -220,7 +224,7 @@ class LogHarianController extends Controller
         // Simpan data ke database menggunakan create() agar timestamps otomatis
         LogHarian::create([
             'user_id' => Auth::user()->id,
-            'tanggal' => now(),
+            'tanggal' => $request->tanggal,
             'deskripsi' => $request->deskripsi,
             'volume' => $request->volume,
             'satuan' => $request->satuan,
@@ -243,11 +247,15 @@ class LogHarianController extends Controller
     public function update(Request $request, String $id)
     {
         $validator = Validator::make($request->all(), [
+            'tanggal' => 'required|date|before_or_equal:today',
             'deskripsi' => 'required',
             'volume' => 'required|numeric', // Validasi numerik
             'satuan' => 'required',
             'image' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:5120', // Maksimal 5MB (5120 KB)
         ], [
+            'tanggal.required' => 'Tanggal harus di isi.',
+            'tanggal.date' => 'Tanggal harus berupa tanggal yang valid.',
+            'tanggal.before_or_equal' => 'Tanggal tidak boleh melebihi hari ini.',
             'deskripsi.required' => 'Deskripsi harus di isi.',
             'volume.required' => 'Volume harus di isi.',
             'volume.numeric' => 'Volume harus berupa angka.',
@@ -312,6 +320,7 @@ class LogHarianController extends Controller
         }
 
         // Tanggal tidak diupdate, tetap menggunakan tanggal awal
+        $dataup->tanggal = $request->tanggal; // Update tanggal sesuai input
         $dataup->deskripsi = $request->deskripsi; // Update data
         $dataup->volume = $request->volume; // Update data
         $dataup->satuan = $request->satuan; // Update data

@@ -2,11 +2,11 @@
     @csrf
     @method('POST')
         
-        {{-- <div class="form-group form-floating form-floating-outline mb-6">
-            <input type="datetime-local" name="tanggal" class="form-control form-control-sm">
+        <div class="form-group form-floating form-floating-outline mb-6">
+            <input type="date" name="tanggal" class="form-control form-control-sm" value="{{ now()->format('Y-m-d') }}">
             <label>Tanggal</label>
             <span id="tanggal_error" class="text-danger"></span>
-        </div> --}}
+        </div>
         <div class="alert alert-solid-info d-flex align-items-center">
         <span class="alert-icon rounded">
             <i class="ri-error-warning-line ri-22px"></i>

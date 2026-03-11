@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Mahasiswa;
 use App\Models\Kehadiran;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Validator;
@@ -177,26 +176,6 @@ class LogKehadiranController extends Controller
     public function store(Request $request)
     {
         $mode = $request->mode;
-        
-        $offices = [
-            [
-                'name' => 'LLDIKTI Wilayah IV',
-                'latitude' => -6.8992448,
-                'longitude' => 107.6377182,
-            ],
-            [
-                'name' => 'Gedung Diklat LLDIKTI Wilayah IV',
-                'latitude' => -6.9332504,
-                'longitude' => 107.7707433,
-            ],
-            // [
-            //     'name' => 'Rumah Saya',
-            //     'latitude' => -6.764743,
-            //     'longitude' => 108.273090,
-            // ],
-        ];
-        
-        $maxDistance = 100; // Maksimal jarak dalam meter
 
         $validator = Validator::make($request->all(), [
             'latitude' => 'required|numeric',
@@ -206,7 +185,7 @@ class LogKehadiranController extends Controller
             'longitude.required' => 'Lokasi tidak terdeteksi. Aktifkan GPS Anda.',
         ]);
 
-        $validator->after(function($validator) use ($request, $mode, $offices, $maxDistance) {
+        $validator->after(function($validator) use ($request, $mode) {
             // Validasi waktu berdasarkan jabatan - hanya untuk pegawai
             $user = Auth::user();
             if ($user && $user->role === 'pegawai' && $user->jabatan) {
@@ -224,35 +203,50 @@ class LogKehadiranController extends Controller
                 }
             }
             
-            // Validasi jarak dari kantor - kecuali untuk user id 12
-            if ($request->latitude && $request->longitude && Auth::id() !== 12) {
-                $isWithinRange = false;
-                $closestOffice = null;
-                $closestDistance = PHP_INT_MAX;
-                
-                // Cek jarak ke semua kantor
-                foreach ($offices as $office) {
-                    $distance = $this->calculateDistance(
-                        $request->latitude,
-                        $request->longitude,
-                        $office['latitude'],
-                        $office['longitude']
-                    );
-                    
-                    // Simpan kantor terdekat
-                    if ($distance < $closestDistance) {
-                        $closestDistance = $distance;
-                        $closestOffice = $office['name'];
-                    }
-                    
-                    // Jika dalam jangkauan salah satu kantor, izinkan
-                    if ($distance <= $maxDistance) {
-                        $isWithinRange = true;
-                        break;
-                    }
+            // Validasi jarak dari kantor - kecuali untuk user id 12 dan petugas keamanan
+            $user = Auth::user();
+            $isExemptFromLocationCheck = false;
+            
+            // Pengecualian untuk user id 12
+            if (Auth::id() === 12) {
+                $isExemptFromLocationCheck = true;
+            }
+            
+            // Pengecualian untuk petugas keamanan
+            if ($user && $user->role === 'pegawai' && $user->jabatan) {
+                $jabatan = strtolower($user->jabatan->jabatan ?? '');
+                if ($jabatan === 'petugas keamanan') {
+                    $isExemptFromLocationCheck = true;
                 }
-
+            }
+            
+            if ($request->latitude && $request->longitude && !$isExemptFromLocationCheck) {
+                // Gunakan method isWithinOfficeRadius untuk cek jarak
+                $isWithinRange = $this->isWithinOfficeRadius(
+                    $request->latitude, 
+                    $request->longitude
+                );
+                
                 if (!$isWithinRange) {
+                    // Hitung kantor terdekat untuk pesan error
+                    $offices = $this->getOfficeLocations();
+                    $closestOffice = null;
+                    $closestDistance = PHP_INT_MAX;
+                    
+                    foreach ($offices as $office) {
+                        $distance = $this->calculateDistance(
+                            $request->latitude,
+                            $request->longitude,
+                            $office['latitude'],
+                            $office['longitude']
+                        );
+                        
+                        if ($distance < $closestDistance) {
+                            $closestDistance = $distance;
+                            $closestOffice = $office['name'];
+                        }
+                    }
+                    
                     $validator->errors()->add('lokasi', 'Anda berada di luar jangkauan kantor. Jarak terdekat ke ' . $closestOffice . ': ' . round($closestDistance) . ' meter.');
                 }
             }
@@ -409,31 +403,80 @@ class LogKehadiranController extends Controller
     }
 
     /**
-     * Menghitung jarak antara dua koordinat menggunakan Haversine formula
-     * @param float $lat1 Latitude titik 1
-     * @param float $lon1 Longitude titik 1
-     * @param float $lat2 Latitude titik 2
-     * @param float $lon2 Longitude titik 2
-     * @return float Jarak dalam meter
+     * Koordinat kantor (dapat ditambahkan lebih banyak lokasi)
+     * Format: ['latitude' => lat, 'longitude' => lng, 'nama' => 'Nama Kantor']
      */
-    private function calculateDistance($lat1, $lon1, $lat2, $lon2)
+    private function getOfficeLocations()
+    {
+        $offices = [
+            [
+                'name' => 'LLDIKTI Wilayah IV',
+                'latitude' => -6.8992448,
+                'longitude' => 107.6377182,
+            ],
+            [
+                'name' => 'Gedung Diklat LLDIKTI Wilayah IV',
+                'latitude' => -6.9332504,
+                'longitude' => 107.7707433,
+            ],
+            // [
+            //     'name' => 'Rumah Saya',
+            //     'latitude' => -6.764743,
+            //     'longitude' => 108.273090,
+            // ],
+        ];
+
+        return $offices;
+    }
+
+    /**
+     * Cek apakah koordinat user berada dalam radius kantor (100 meter)
+     */
+    private function isWithinOfficeRadius($userLat, $userLng, $radiusInMeters = 100)
+    {
+        $offices = $this->getOfficeLocations();
+        
+        foreach ($offices as $office) {
+            $distance = $this->calculateDistance(
+                $userLat, 
+                $userLng, 
+                $office['latitude'], 
+                $office['longitude']
+            );
+            
+            // Jika dalam radius salah satu kantor, return true
+            if ($distance <= $radiusInMeters) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+
+    /**
+     * Hitung jarak antara dua koordinat menggunakan formula Haversine
+     * Return dalam meter
+     */
+    private function calculateDistance($lat1, $lng1, $lat2, $lng2)
     {
         $earthRadius = 6371000; // Radius bumi dalam meter
-
+        
         $latFrom = deg2rad($lat1);
-        $lonFrom = deg2rad($lon1);
+        $lngFrom = deg2rad($lng1);
         $latTo = deg2rad($lat2);
-        $lonTo = deg2rad($lon2);
-
+        $lngTo = deg2rad($lng2);
+        
         $latDelta = $latTo - $latFrom;
-        $lonDelta = $lonTo - $lonFrom;
-
+        $lngDelta = $lngTo - $lngFrom;
+        
         $a = sin($latDelta / 2) * sin($latDelta / 2) +
              cos($latFrom) * cos($latTo) *
-             sin($lonDelta / 2) * sin($lonDelta / 2);
+             sin($lngDelta / 2) * sin($lngDelta / 2);
         
         $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
-
-        return $earthRadius * $c;
+        
+        $distance = $earthRadius * $c;
+        
+        return $distance; // Return dalam meter
     }
 }

@@ -12,29 +12,28 @@
 
     $jumlahLogHarian = $data['jumlahLogHarian'] ?? 0;
     $data = $data['data'] ?? null;
+    
+    // Logika disabled untuk tombol
+    $hasStatusIzin = $data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']);
+    $sudahDatang = $data && $data->waktu_masuk;
+    
+    $disableLaporanIzin = $hasStatusIzin || $sudahDatang;
+    $disableTambahLog = $hasStatusIzin;
 @endphp
 
 <div class="d-flex flex-column flex-md-row gap-5">
     <div class="card col">
         <div class="card-body">
             <div class="d-flex flex-column flex-md-row gap-3">
-                @if($data && in_array($data->status, ['hadir', 'izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
-                    <button class="btn btn-sm btn-secondary" disabled><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</button>
-                @else
-                    <a class="btn btn-sm btn-info modalButton" href="#modalku" data-bs-toggle="modal" data-src="{{ route('kehadiran.addizin') }}" title="Laporan Izin"><i class="ri-calendar-todo-line pe-1"></i> Laporan Izin</a>
-                @endif
-                
-                @if ($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
-                    <button class="btn btn-sm btn-secondary" disabled>
-                        <i class="ri-add-line me-3"></i> 
-                        Tambah Log Harian Pegawai
-                    </button>
-                @else
-                    <x-button class="btn-sm" modal="modalku" style="background-color: #000000; color: white;" modalSrc="{{ route('log-harian.add') }}" title="Tambah Log Harian Pegawai">
-                        <i class="ri-add-line me-3"></i> 
-                        Tambah Log Harian Pegawai
-                    </x-button>
-                @endif
+                <x-button class="btn-sm btn-info" modal="modalku" :modalSrc="route('kehadiran.addizin')" title="Tambah Laporan Izin" :disabled="$disableLaporanIzin">
+                    <i class="ri-add-line me-3"></i> 
+                    Tambah Laporan Izin
+                </x-button>
+
+                <x-button id="btnTambahLog" class="btn-sm" style="background-color: black; color: white;" modal="modalku" :modalSrc="route('log-harian.add')" title="Tambah Log Harian Pegawai" :disabled="$disableTambahLog">
+                    <i class="ri-add-line me-3"></i> 
+                    Tambah Log Harian Pegawai
+                </x-button>
             </div>
             
             <div class="divider">
@@ -54,27 +53,56 @@
             <div class="d-flex justify-content-center">
                 <div class="row">
                     <div class="col ">
-                        <form id="form-datang" method="post" action="{{ route('kehadiran.store') }}">
+                        <form method="post" action="{{ route('kehadiran.store') }}" id="form-datang">
                             @csrf
-
+                            @method('POST')
                             <input type="hidden" name="mode" value="datang">
                             <input type="hidden" name="latitude" id="latitude-datang">
                             <input type="hidden" name="longitude" id="longitude-datang">
-                            <button type="submit" id="btnSubmit_form-datang" disabled @if($data && $data->waktu_masuk) data-already-filled="true" @endif @if($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan'])) data-izin="true" @endif class="btn btn-sm btn-primary"><i class="ri-time-line pe-1"></i> Datang</button>
+                            @php
+                                // Logika: disabled jika izin/sakit/cuti atau waktu_masuk sudah ada
+                                $disableDatang = ($data && $hasStatusIzin) || 
+                                                 ($data && $data->waktu_masuk);
+                            @endphp
+                            <button type="submit" id="btnSubmit_form-datang" @if($disableDatang) disabled @endif class="btn btn-sm btn-primary">
+                                <i class="ri-time-line pe-1"></i> Datang
+                            </button>
                         </form>
                     </div>
                     <div class="col">
-                        <form id="form-pulang" method="post" action="{{ route('kehadiran.store') }}">
+                        <form method="post" action="{{ route('kehadiran.store') }}" id="form-pulang">
                             @csrf
-
+                            @method('POST')
                             <input type="hidden" name="mode" value="pulang">
                             <input type="hidden" name="latitude" id="latitude-pulang">
                             <input type="hidden" name="longitude" id="longitude-pulang">
-                            <button type="submit" id="btnSubmit_form-pulang" disabled @if($data && $data->waktu_pulang) data-already-filled="true" @endif @if(!$data || !$data->waktu_masuk) data-no-checkin="true" @endif @if($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan'])) data-izin="true" @endif class="btn btn-sm btn-danger"> <i class="ri-time-line pe-1"></i> Pulang</button>
+                            @php
+                                // Logika: disabled jika izin/sakit/cuti, atau belum absen masuk, atau sudah absen pulang
+                                $disablePulang = ($data && $hasStatusIzin) || 
+                                                 (!$data || !$data->waktu_masuk) || 
+                                                 ($data && $data->waktu_pulang);
+                            @endphp
+                            <button type="submit" id="btnSubmit_form-pulang" @if($disablePulang) disabled @endif class="btn btn-sm btn-danger">
+                                <i class="ri-time-line pe-1"></i> Pulang
+                            </button>
                         </form>
                     </div>
                 </div>
             </div>
+
+            @if(!($data && $hasStatusIzin))
+            <!-- Map dan Info Lokasi -->
+            <div class="mt-4">
+                <div id="distance_info" class="alert alert-info text-center" style="display:none;">
+                    <div class="d-flex flex-column">
+                        <small><i class="ri-map-pin-line"></i> <strong id="nearest_office_name"></strong></small>
+                        <small>Jarak: <strong id="distance_text"></strong></small>
+                        <small id="radius_status"></small>
+                    </div>
+                </div>
+                <iframe id="map" style="width: 100%; height: 300px; border: 0; border-radius: 8px; display: none;" allowfullscreen loading="lazy"></iframe>
+            </div>
+            @endif
         </div>
     </div>
     <div class="card col">

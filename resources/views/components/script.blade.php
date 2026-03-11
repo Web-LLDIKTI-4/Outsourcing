@@ -172,6 +172,11 @@ $(function(){
                     }
                     toastr.success(msg);
                     $('#modalku').modal('hide');
+                    
+                    // Refresh halaman setelah modal tertutup (untuk update tampilan dashboard)
+                    $('#modalku').on('hidden.bs.modal', function(e) {
+                        window.location.reload();
+                    });
                 } else {
                     toastr.warning(msg || 'Terjadi kesalahan');
                     if (ret.hasOwnProperty('errors')) {

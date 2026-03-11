@@ -2,11 +2,11 @@
     @csrf
     @method('PUT')
 
-        {{-- <div class="form-group form-floating form-floating-outline mb-6">
-            <input type="datetime-local" name="tanggal" class="form-control form-control-sm" value="{{ $data->tanggal }}">
+        <div class="form-group form-floating form-floating-outline mb-6">
+            <input type="date" name="tanggal" class="form-control form-control-sm" value="{{ \Carbon\Carbon::parse($data->tanggal)->format('Y-m-d') }}">
             <label>Tanggal</label>
             <span id="tanggal_error" class="text-danger"></span>
-        </div> --}}
+        </div>
         <div class="form-group mb-6">
         <label class="form-label">Deskripsi</label>
         <textarea name="deskripsi" class="form-control form-control-sm" rows="10">{{ $data->deskripsi }}</textarea>
