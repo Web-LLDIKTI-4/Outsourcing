@@ -204,9 +204,29 @@ class DashboardController extends Controller
                     ->count();
                 
                 // Ambil data kehadiran hari ini untuk form datang/pulang
+                // Untuk petugas keamanan shift malam, cek juga kehadiran kemarin yang belum pulang
                 $data = Kehadiran::where('user_id', $user->id)
                     ->where('tanggal', date('Y-m-d'))
                     ->first();
+                
+                // Jika belum ada data hari ini dan user adalah petugas keamanan,
+                // cek apakah ada shift kemarin yang belum pulang
+                if (!$data && $user->jabatan) {
+                    $jabatan = strtolower($user->jabatan->jabatan ?? '');
+                    if ($jabatan === 'petugas keamanan') {
+                        // Cek kehadiran kemarin yang sudah masuk tapi belum pulang
+                        $kemarin = date('Y-m-d', strtotime('-1 day'));
+                        $dataKemarin = Kehadiran::where('user_id', $user->id)
+                            ->where('tanggal', $kemarin)
+                            ->whereNotNull('waktu_masuk')
+                            ->whereNull('waktu_pulang')
+                            ->first();
+                        
+                        if ($dataKemarin) {
+                            $data = $dataKemarin;
+                        }
+                    }
+                }
             } else {
                 // Admin - Hitung data terpisah untuk pegawai dan supervisor
                 $jumlahSupervisor = \App\Models\User::where('role', 'supervisor')->count();

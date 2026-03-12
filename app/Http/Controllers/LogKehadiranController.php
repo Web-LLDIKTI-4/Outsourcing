@@ -203,21 +203,13 @@ class LogKehadiranController extends Controller
                 }
             }
             
-            // Validasi jarak dari kantor - kecuali untuk user id 12 dan petugas keamanan
+            // Validasi jarak dari kantor - kecuali untuk user id 12 SAJA
             $user = Auth::user();
             $isExemptFromLocationCheck = false;
             
-            // Pengecualian untuk user id 12
+            // Pengecualian HANYA untuk user id 12
             if (Auth::id() === 12) {
                 $isExemptFromLocationCheck = true;
-            }
-            
-            // Pengecualian untuk petugas keamanan
-            if ($user && $user->role === 'pegawai' && $user->jabatan) {
-                $jabatan = strtolower($user->jabatan->jabatan ?? '');
-                if ($jabatan === 'petugas keamanan') {
-                    $isExemptFromLocationCheck = true;
-                }
             }
             
             if ($request->latitude && $request->longitude && !$isExemptFromLocationCheck) {
@@ -285,6 +277,23 @@ class LogKehadiranController extends Controller
         $cekdata = Kehadiran::where("user_id", Auth::user()->id)
                             ->where("tanggal", date("Y-m-d"))
                             ->first();
+        
+        // Untuk petugas keamanan shift malam, cek juga data kemarin yang belum pulang
+        if (!$cekdata && $mode === "pulang") {
+            $user = Auth::user();
+            if ($user->jabatan) {
+                $jabatan = strtolower($user->jabatan->jabatan ?? '');
+                if ($jabatan === 'petugas keamanan') {
+                    // Cek kehadiran kemarin yang sudah masuk tapi belum pulang
+                    $kemarin = date('Y-m-d', strtotime('-1 day'));
+                    $cekdata = Kehadiran::where("user_id", Auth::user()->id)
+                        ->where("tanggal", $kemarin)
+                        ->whereNotNull('waktu_masuk')
+                        ->whereNull('waktu_pulang')
+                        ->first();
+                }
+            }
+        }
                             
         if($cekdata) {
             
@@ -298,8 +307,6 @@ class LogKehadiranController extends Controller
                 ];
             } else {
                 $data = [
-                    'tanggal' => date("Y-m-d"),
-                    'user_id' => Auth::user()->id,
                     'waktu_pulang' => date("Y-m-d H:i:s"),
                     'status'=> 'hadir',
                 ];

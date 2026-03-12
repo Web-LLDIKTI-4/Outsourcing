@@ -13,12 +13,19 @@
     $jumlahLogHarian = $data['jumlahLogHarian'] ?? 0;
     $data = $data['data'] ?? null;
     
+    // Cek apakah ini shift malam (data dari kemarin yang belum pulang)
+    $isShiftMalam = false;
+    if ($data && $data->tanggal !== date('Y-m-d') && $data->waktu_masuk && !$data->waktu_pulang) {
+        $isShiftMalam = true;
+    }
+    
     // Logika disabled untuk tombol
     $hasStatusIzin = $data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']);
     $sudahDatang = $data && $data->waktu_masuk;
     
-    $disableLaporanIzin = $hasStatusIzin || $sudahDatang;
-    $disableTambahLog = $hasStatusIzin;
+    // Untuk shift malam, jangan disable laporan izin dan tambah log hari ini
+    $disableLaporanIzin = $isShiftMalam ? false : ($hasStatusIzin || $sudahDatang);
+    $disableTambahLog = $isShiftMalam ? false : $hasStatusIzin;
 @endphp
 
 <div class="d-flex flex-column flex-md-row gap-5">
@@ -46,6 +53,24 @@
                     <div>Anda sudah mengajukan <strong>{{ ucfirst($data->status) }}</strong> untuk hari ini.</div>
                 </div>
             @else
+                @php
+                    // Cek apakah ini shift malam (data dari kemarin yang belum pulang)
+                    $isShiftMalam = false;
+                    if ($data && $data->tanggal !== date('Y-m-d') && $data->waktu_masuk && !$data->waktu_pulang) {
+                        $isShiftMalam = true;
+                    }
+                @endphp
+                
+                @if($isShiftMalam)
+                    <div class="alert alert-warning d-flex align-items-center mb-3" role="alert">
+                        <i class="ri-moon-line me-2"></i>
+                        <div>
+                            <strong>Shift Malam</strong> - Anda masuk pada {{ date('d/m/Y H:i', strtotime($data->waktu_masuk)) }}. 
+                            Silakan absen pulang setelah shift selesai.
+                        </div>
+                    </div>
+                @endif
+                
                 <span id="lokasi_status" class="text-info d-flex justify-content-center mb-2"><i class="ri-loader-4-line spin-icon"></i> Mengambil lokasi...</span>
                 <span id="waktu_error" class="text-danger d-flex justify-content-center mb-2"></span>
                 <span id="tanggal_error" class="text-danger d-flex justify-content-center"></span>
@@ -61,6 +86,7 @@
                             <input type="hidden" name="longitude" id="longitude-datang">
                             @php
                                 // Logika: disabled jika izin/sakit/cuti atau waktu_masuk sudah ada
+                                // Untuk shift malam, tetap disable karena sudah absen masuk kemarin
                                 $disableDatang = ($data && $hasStatusIzin) || 
                                                  ($data && $data->waktu_masuk);
                             @endphp
@@ -78,9 +104,16 @@
                             <input type="hidden" name="longitude" id="longitude-pulang">
                             @php
                                 // Logika: disabled jika izin/sakit/cuti, atau belum absen masuk, atau sudah absen pulang
-                                $disablePulang = ($data && $hasStatusIzin) || 
-                                                 (!$data || !$data->waktu_masuk) || 
-                                                 ($data && $data->waktu_pulang);
+                                // Untuk shift malam ($isShiftMalam = true), enable tombol pulang karena data sudah ada dari kemarin
+                                if ($isShiftMalam) {
+                                    // Shift malam: hanya disable jika sudah pulang
+                                    $disablePulang = ($data && $data->waktu_pulang);
+                                } else {
+                                    // Normal: disable jika belum masuk atau sudah pulang atau ada status izin
+                                    $disablePulang = ($data && $hasStatusIzin) || 
+                                                     (!$data || !$data->waktu_masuk) || 
+                                                     ($data && $data->waktu_pulang);
+                                }
                             @endphp
                             <button type="submit" id="btnSubmit_form-pulang" @if($disablePulang) disabled @endif class="btn btn-sm btn-danger">
                                 <i class="ri-time-line pe-1"></i> Pulang
@@ -90,7 +123,7 @@
                 </div>
             </div>
 
-            @if(!($data && $hasStatusIzin))
+            @if(!($data && $hasStatusIzin) && (Auth::id() != 12))
             <!-- Map dan Info Lokasi -->
             <div class="mt-4">
                 <div id="distance_info" class="alert alert-info text-center" style="display:none;">

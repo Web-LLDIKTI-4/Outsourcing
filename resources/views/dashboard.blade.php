@@ -122,8 +122,11 @@
     var userRole = '{{ Auth::user()->role }}';
     var userJabatan = '{{ Auth::user()->jabatan ? strtolower(Auth::user()->jabatan->jabatan) : "" }}';
     
-    // Cek apakah user dikecualikan dari validasi lokasi dan waktu
-    var isExemptFromValidation = userId === 12 || (userRole === 'pegawai' && userJabatan === 'petugas keamanan');
+    // Cek apakah user dikecualikan dari validasi 
+    // User ID 12: dikecualikan dari validasi lokasi DAN waktu
+    // Petugas Keamanan: dikecualikan dari validasi waktu saja, TETAP validasi lokasi
+    var isExemptFromTimeValidation = userId === 12 || (userRole === 'pegawai' && userJabatan === 'petugas keamanan');
+    var isExemptFromLocationValidation = userId === 12; // HANYA user ID 12
     
     // Status aplikasi
     var isWithinRadius = false;          // Status apakah dalam radius kantor
@@ -225,8 +228,8 @@
      * @returns {boolean} true jika dalam jam kerja atau dikecualikan
      */
     function checkWorkingHours() {
-        // Jika user dikecualikan dari validasi, selalu return true
-        if (isExemptFromValidation) {
+        // Jika user dikecualikan dari validasi WAKTU (User ID 12 atau Petugas Keamanan)
+        if (isExemptFromTimeValidation) {
             return true;
         }
         
@@ -251,8 +254,8 @@
      * @returns {boolean} true jika dalam radius atau dikecualikan
      */
     function isLocationValid() {
-        // Jika user dikecualikan dari validasi, selalu return true
-        if (isExemptFromValidation) {
+        // Jika user dikecualikan dari validasi LOKASI (HANYA User ID 12)
+        if (isExemptFromLocationValidation) {
             return true;
         }
         
@@ -342,14 +345,16 @@
             return;
         }
         
-        // Jika user dikecualikan, langsung tampilkan peta tanpa validasi jarak
-        if (isExemptFromValidation) {
+        // Jika user dikecualikan dari validasi LOKASI (HANYA user ID 12), langsung tampilkan peta tanpa validasi jarak
+        if (isExemptFromLocationValidation) {
             radiusChecked = true;
             isWithinRadius = true;
             
             if (distanceInfo) {
-                distanceInfo.innerHTML = '<div class="alert alert-info text-center"><i class="ri-information-line"></i> Anda dikecualikan dari validasi lokasi</div>';
+                distanceInfo.innerHTML = '<div class="d-flex flex-column"><small><i class="ri-information-line"></i> Anda dikecualikan dari validasi lokasi</small></div>';
                 distanceInfo.style.display = 'block';
+                distanceInfo.classList.remove('alert-danger', 'alert-success');
+                distanceInfo.classList.add('alert-info');
             }
             
             var mapUrl = 'https://maps.google.com/maps?q=' + userLat + ',' + userLng + '&z=16&output=embed';
