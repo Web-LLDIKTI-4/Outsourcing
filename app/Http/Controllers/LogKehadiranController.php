@@ -85,7 +85,9 @@ class LogKehadiranController extends Controller
                     } elseif($row->status == 'izin'){
                         return '<span class="badge bg-info">Izin</span>';
                     } elseif($row->status == 'cuti'){
-                        return '<span class="badge bg-danger">Tidak Hadir</span>';
+                        return '<span class="badge bg-danger">Cuti</span>';
+                    } elseif($row->status == 'libur nasional'){
+                        return '<span class="badge bg-danger">Libur Nasional</span>';
                     } else {
                         return '<span class="badge bg-secondary">-</span>';
                     }
@@ -132,7 +134,7 @@ class LogKehadiranController extends Controller
                 });
             
             // Tambahkan kolom nama_pegawai untuk admin dan supervisor
-            if (in_array(Auth::user()->role, ['admin', 'supervisor'])) {
+            if (in_array(Auth::user()->role, ['admin'])) {
                 $datatable->addColumn('nama_pegawai', function ($row) {
                     return $row->user->name ?? '-';
                 });
@@ -151,6 +153,8 @@ class LogKehadiranController extends Controller
                         return '<span class="badge bg-info">Izin</span>';
                     } elseif($row->status == 'cuti'){
                         return '<span class="badge bg-danger">Cuti</span>';
+                    } elseif($row->status == 'libur nasional'){
+                        return '<span class="badge bg-danger">Libur Nasional</span>';
                     } else {
                         return '<span class="badge bg-secondary">-</span>';
                     }
@@ -340,7 +344,7 @@ class LogKehadiranController extends Controller
     }
 
     public function addizin(){
-        $status_kehadiran=array("tugas luar", "tugas kedinasan", "izin", "sakit", "cuti");
+        $status_kehadiran=array('izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan', 'libur nasional');
         $data = [
             'status_kehadiran'=>$status_kehadiran
         ];
@@ -350,7 +354,7 @@ class LogKehadiranController extends Controller
     public function storeizin(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'status_kehadiran' => 'required|in:izin,sakit,cuti,tugas luar,tugas kedinasan',
+            'status_kehadiran' => 'required|in:izin,sakit,cuti,tugas luar,tugas kedinasan,libur nasional',
             'keterangan' => 'required|string'
         ], [
             'status_kehadiran.required' => 'Status kehadiran harus dipilih.',

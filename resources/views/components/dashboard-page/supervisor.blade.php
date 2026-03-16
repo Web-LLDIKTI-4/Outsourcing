@@ -28,7 +28,7 @@
     $dataKehadiran = $data['data'] ?? null;
     
     // Logika disabled untuk tombol supervisor
-    $hasStatusIzin = $dataKehadiran && in_array($dataKehadiran->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']);
+    $hasStatusIzin = $dataKehadiran && in_array($dataKehadiran->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan', 'libur nasional']);
     $sudahDatang = $dataKehadiran && $dataKehadiran->waktu_masuk;
     
     $disableLaporanIzin = $hasStatusIzin || $sudahDatang;
@@ -190,7 +190,7 @@
                 <div class="divider">
                     <div class="divider-text"><h4><i class="ri-calendar-todo-line"></i> {{ date("Y-m-d") }}</h4></div>
                 </div>
-                @if($dataKehadiran && in_array($dataKehadiran->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
+                @if($dataKehadiran && in_array($dataKehadiran->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan', 'libur nasional']))
                     <div class="alert alert-info d-flex align-items-center mb-3" role="alert">
                         <i class="ri-information-line me-2"></i>
                         <div>Anda sudah mengajukan <strong>{{ ucfirst($dataKehadiran->status) }}</strong> untuk hari ini.</div>

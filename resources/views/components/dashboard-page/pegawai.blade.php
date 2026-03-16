@@ -33,7 +33,7 @@
     }
     
     // Logika disabled untuk tombol
-    $hasStatusIzin = $data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']);
+    $hasStatusIzin = $data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan', 'libur nasional']);
     $sudahDatang = $data && $data->waktu_masuk;
     
     // Untuk shift malam, jangan disable laporan izin dan tambah log hari ini
@@ -72,7 +72,7 @@
                 <div class="divider-text"><h4><i class="ri-calendar-todo-line"></i> {{ date("Y-m-d") }}</h4></div>
             </div>
             
-            @if($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan']))
+            @if($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan', 'libur nasional']))
                 <div class="alert alert-info d-flex align-items-center mb-3" role="alert">
                     <i class="ri-information-line me-2"></i>
                     <div>Anda sudah mengajukan <strong>{{ ucfirst($data->status) }}</strong> untuk hari ini.</div>
