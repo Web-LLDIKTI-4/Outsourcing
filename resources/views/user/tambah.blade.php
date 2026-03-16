@@ -31,7 +31,7 @@
                 <option value="BDK">Bekerja Dari Kantor</option>
                 <option value="BDS">Bekerja Dari Mana Saja</option>
             </select>
-            <label>Hari Kerja</label>
+            <label>Sistem Kerja</label>
         </div>
     </div>
     <div class="form-group col form-floating form-floating-outline mb-6">
