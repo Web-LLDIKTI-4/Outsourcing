@@ -4,26 +4,26 @@
 
 @php
     // Data supervisor sendiri (bulan ini)
-    $kehadiranHadirSupervisor = $data['kehadiranHadirSupervisor'] ?? 0;
-    $kehadiranIzinSupervisor = $data['kehadiranIzinSupervisor'] ?? 0;
-    $kehadiranSakitSupervisor = $data['kehadiranSakitSupervisor'] ?? 0;
-    $kehadiranCutiSupervisor = $data['kehadiranCutiSupervisor'] ?? 0;
-    $kehadiranTugasLuarSupervisor = $data['kehadiranTugasLuarSupervisor'] ?? 0;
-    $kehadiranTugasKedinasSupervisor = $data['kehadiranTugasKedinasSupervisor'] ?? 0;
+    $kehadiranHadirSupervisor = $data['kehadiranHadirSupervisor'];
+    $kehadiranIzinSupervisor = $data['kehadiranIzinSupervisor'];
+    $kehadiranSakitSupervisor = $data['kehadiranSakitSupervisor'];
+    $kehadiranCutiSupervisor = $data['kehadiranCutiSupervisor'];
+    $kehadiranTugasLuarSupervisor = $data['kehadiranTugasLuarSupervisor'];
+    $kehadiranTugasKedinasanSupervisor = $data['kehadiranTugasKedinasanSupervisor'];
     
     // Data pegawai yang di-mentoring (hari ini)
-    $kehadiranHadirPegawai = $data['kehadiranHadirPegawai'] ?? 0;
-    $kehadiranIzinPegawai = $data['kehadiranIzinPegawai'] ?? 0;
-    $kehadiranSakitPegawai = $data['kehadiranSakitPegawai'] ?? 0;
-    $kehadiranCutiPegawai = $data['kehadiranCutiPegawai'] ?? 0;
-    $kehadiranTugasLuarPegawai = $data['kehadiranTugasLuarPegawai'] ?? 0;
-    $kehadiranTugasKedinasPegawai = $data['kehadiranTugasKedinasPegawai'] ?? 0;
+    $kehadiranHadirPegawai = $data['kehadiranHadirPegawai'];
+    $kehadiranIzinPegawai = $data['kehadiranIzinPegawai'];
+    $kehadiranSakitPegawai = $data['kehadiranSakitPegawai'];
+    $kehadiranCutiPegawai = $data['kehadiranCutiPegawai'];
+    $kehadiranTugasLuarPegawai = $data['kehadiranTugasLuarPegawai'];
+    $kehadiranTugasKedinasanPegawai = $data['kehadiranTugasKedinasanPegawai'];
 
-    $jumlahPegawai = $data['jumlahPegawai'] ?? 0;
-    $jumlahLogHarian = $data['jumlahLogHarian'] ?? 0;
-    $jumlahLaporanBulanan = $data['jumlahLaporanBulanan'] ?? 0;
-    $pegawaiSudahLogHarian = $data['pegawaiSudahLogHarian'] ?? 0;
-    $sudahIsiLaporanBulanIni = $data['sudahIsiLaporanBulanIni'] ?? false;
+    $jumlahPegawai = $data['jumlahPegawai'];
+    $jumlahLogHarian = $data['jumlahLogHarian'];
+    $jumlahLaporanBulanan = $data['jumlahLaporanBulanan'];
+    $pegawaiSudahLogHarian = $data['pegawaiSudahLogHarian'];
+    $supervisorSudahLaporanBulanan = $data['supervisorSudahLaporanBulanan'];
     $hasMentoring = $data['hasMentoring'] ?? true;
     $dataKehadiran = $data['data'] ?? null;
     
@@ -34,7 +34,38 @@
     $disableLaporanIzin = $hasStatusIzin || $sudahDatang;
     $disableTambahLog = $hasStatusIzin;
     $data = $data['data'] ?? null;
+
+
+    $hariDalamBulan = now()->daysInMonth;
+    $isSupervisor = Auth::user()->role === 'supervisor';
+    // Kalkulasi total kehadiran supervisor (personal, maksimal = jumlah hari dalam bulan)
+    $totalKehadiranSupervisor = $isSupervisor
+        ? $hariDalamBulan
+        : ($jumlahSupervisor * $hariDalamBulan);
+    $totalKehadiranPegawai = $jumlahPegawai * $hariDalamBulan;
+
+    $calculatePercentage = function ($part, $total) {
+        if ($total <= 0) {
+            return '0%';
+        }
+
+        $percent = ($part / $total) * 100;
+
+        return number_format(min(100, $percent), 2) . '%';
+    };
 @endphp
+
+<style>
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.spin-icon {
+    display: inline-block;
+    margin-right: 10px;
+    animation: spin 1s linear infinite;
+}
+</style>
 
 <div class="d-flex flex-column flex-md-row gap-5">
     <div class="card col">
@@ -47,7 +78,7 @@
         <div class="card-body">
             <div class="d-flex align-items-center mb-6">
                 <div class="avatar">
-                    <div class="avatar-initial bg-label-{{ $sudahIsiLaporanBulanIni ? 'success' : 'warning' }} rounded">
+                    <div class="avatar-initial bg-label-{{ $supervisorSudahLaporanBulanan ? 'success' : 'warning' }} rounded">
                         <i class="ri-file-chart-line ri-24px"></i>
                     </div>
                 </div>
@@ -57,7 +88,7 @@
                     </h6>
                     <small>
                         {{ $jumlahLaporanBulanan }} total laporan
-                        @if($sudahIsiLaporanBulanIni)
+                        @if($supervisorSudahLaporanBulanan)
                             <span class="badge bg-success ms-1">Bulan ini sudah diisi</span>
                         @else
                             <span class="badge bg-warning ms-1">Bulan ini belum diisi</span>
@@ -77,7 +108,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Hadir</small>
-                            <strong>{{$kehadiranHadirSupervisor}}</strong>
+                                <strong>{{$kehadiranHadirSupervisor}} {{ $calculatePercentage($kehadiranHadirSupervisor, $totalKehadiranSupervisor) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -90,7 +121,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Izin</small>
-                            <strong>{{$kehadiranIzinSupervisor}}</strong>
+                                <strong>{{$kehadiranIzinSupervisor}} {{ $calculatePercentage($kehadiranIzinSupervisor, $totalKehadiranSupervisor) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -103,7 +134,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Sakit</small>
-                            <strong>{{$kehadiranSakitSupervisor}}</strong>
+                                <strong>{{$kehadiranSakitSupervisor}} {{ $calculatePercentage($kehadiranSakitSupervisor, $totalKehadiranSupervisor) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -142,7 +173,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Tugas Kedinasan</small>
-                            <strong>{{$kehadiranTugasKedinasSupervisor}}</strong>
+                            <strong>{{$kehadiranTugasKedinasanSupervisor}}</strong>
                         </div>
                     </div>
                 </div>
@@ -213,6 +244,10 @@
             @if(!($data && $hasStatusIzin))
             <!-- Map dan Info Lokasi -->
             <div class="mt-4">
+                <div id="sistem_kerja_info" class="alert alert-info text-center mb-3" style="display:none;">
+                    <i class="ri-information-line me-2"></i>
+                    <span id="sistem_kerja_text"></span>
+                </div>
                 <div id="distance_info" class="alert alert-info text-center" style="display:none;">
                     <div class="d-flex flex-column">
                         <small><i class="ri-map-pin-line"></i> <strong id="nearest_office_name"></strong></small>
@@ -225,7 +260,7 @@
             @endif
         </div>
     </div>
-    <div class="card col">
+    <div class="card col align-self-start">
         <div class="card-header">
             <h5 class="mb-1">Laporan Pegawai</h5>
             <p class="mb-0 card-subtitle">
@@ -372,9 +407,9 @@
                             <div class="ms-2">
                                 <small class="text-muted d-block">Tugas Kedinasan</small>
                                 @if (in_array(Auth::user()->role, ['admin', 'supervisor']))
-                                    <strong>{{$kehadiranTugasKedinasPegawai}} ({{ number_format(($kehadiranTugasKedinasPegawai / $jumlahPegawai) * 100, 2) }}%)</strong>
+                                    <strong>{{$kehadiranTugasKedinasanPegawai}} ({{ number_format(($kehadiranTugasKedinasanPegawai / $jumlahPegawai) * 100, 2) }}%)</strong>
                                 @else
-                                    <strong>{{$kehadiranTugasKedinasPegawai}}</strong>
+                                    <strong>{{$kehadiranTugasKedinasanPegawai}}</strong>
                                 @endif
                             </div>
                         </div>

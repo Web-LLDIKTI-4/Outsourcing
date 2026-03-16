@@ -3,15 +3,28 @@
 ])
 
 @php
-    $kehadiranHadir = $data['kehadiranHadir'] ?? 0;
-    $kehadiranIzin = $data['kehadiranIzin'] ?? 0;
-    $kehadiranSakit = $data['kehadiranSakit'] ?? 0;
-    $kehadiranCuti = $data['kehadiranCuti'] ?? 0;
-    $kehadiranTugasLuar = $data['kehadiranTugasLuar'] ?? 0;
-    $kehadiranTugasKedinasan = $data['kehadiranTugasKedinasan'] ?? 0;
+    $kehadiranHadirPegawai = $data['kehadiranHadirPegawai'] ?? 0;
+    $kehadiranIzinPegawai = $data['kehadiranIzinPegawai'] ?? 0;
+    $kehadiranSakitPegawai = $data['kehadiranSakitPegawai'] ?? 0;
+    $kehadiranCutiPegawai = $data['kehadiranCutiPegawai'] ?? 0;
+    $kehadiranTugasLuarPegawai = $data['kehadiranTugasLuarPegawai'] ?? 0;
+    $kehadiranTugasKedinasanPegawai = $data['kehadiranTugasKedinasanPegawai'] ?? 0;
 
     $jumlahLogHarian = $data['jumlahLogHarian'] ?? 0;
     $data = $data['data'] ?? null;
+
+    $hariDalamBulan = now()->daysInMonth;
+    $totalKehadiranPegawai = $hariDalamBulan;
+
+    $calculatePercentage = function ($part, $total) {
+        if ($total <= 0) {
+            return '0%';
+        }
+
+        $percent = ($part / $total) * 100;
+
+        return number_format(min(100, $percent), 2) . '%';
+    };
     
     // Cek apakah ini shift malam (data dari kemarin yang belum pulang)
     $isShiftMalam = false;
@@ -27,6 +40,18 @@
     $disableLaporanIzin = $isShiftMalam ? false : ($hasStatusIzin || $sudahDatang);
     $disableTambahLog = $isShiftMalam ? false : $hasStatusIzin;
 @endphp
+
+<style>
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+.spin-icon {
+    display: inline-block;
+    margin-right: 10px;
+    animation: spin 1s linear infinite;
+}
+</style>
 
 <div class="d-flex flex-column flex-md-row gap-5">
     <div class="card col">
@@ -126,6 +151,10 @@
             @if(!($data && $hasStatusIzin) && (Auth::id() != 12))
             <!-- Map dan Info Lokasi -->
             <div class="mt-4">
+                <div id="sistem_kerja_info" class="alert alert-info text-center mb-3" style="display:none;">
+                    <i class="ri-information-line me-2"></i>
+                    <span id="sistem_kerja_text"></span>
+                </div>
                 <div id="distance_info" class="alert alert-info text-center" style="display:none;">
                     <div class="d-flex flex-column">
                         <small><i class="ri-map-pin-line"></i> <strong id="nearest_office_name"></strong></small>
@@ -138,7 +167,7 @@
             @endif
         </div>
     </div>
-    <div class="card col">
+    <div class="card col align-self-start">
         <div class="card-header">
             <h5 class="mb-1">Laporan Pegawai</h5>
             <p class="mb-0 card-subtitle">Log Harian dan Kehadiran</p>
@@ -167,7 +196,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Hadir</small>
-                            <strong>{{$kehadiranHadir}}</strong>
+                            <strong>{{$kehadiranHadirPegawai}} {{ $calculatePercentage($kehadiranHadirPegawai, $totalKehadiranPegawai) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -180,7 +209,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Izin</small>
-                            <strong>{{$kehadiranIzin}}</strong>
+                            <strong>{{$kehadiranIzinPegawai}} {{ $calculatePercentage($kehadiranIzinPegawai, $totalKehadiranPegawai) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -193,7 +222,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Sakit</small>
-                            <strong>{{$kehadiranSakit}}</strong>
+                            <strong>{{$kehadiranSakitPegawai}} {{ $calculatePercentage($kehadiranSakitPegawai, $totalKehadiranPegawai) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -206,7 +235,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Cuti</small>
-                            <strong>{{$kehadiranCuti}}</strong>
+                            <strong>{{$kehadiranCutiPegawai}} {{ $calculatePercentage($kehadiranCutiPegawai, $totalKehadiranPegawai) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -219,7 +248,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Tugas Luar</small>
-                            <strong>{{$kehadiranTugasLuar}}</strong>
+                            <strong>{{$kehadiranTugasLuarPegawai}} {{ $calculatePercentage($kehadiranTugasLuarPegawai, $totalKehadiranPegawai) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -232,7 +261,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Tugas Kedinasan</small>
-                            <strong>{{$kehadiranTugasKedinasan}}</strong>
+                            <strong>{{$kehadiranTugasKedinasanPegawai}} {{ $calculatePercentage($kehadiranTugasKedinasanPegawai, $totalKehadiranPegawai) }}</strong>
                         </div>
                     </div>
                 </div>

@@ -1,17 +1,6 @@
 @extends('layouts/template')
 @section('title','Home')
 @section('container')
-<style>
-@keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-.spin-icon {
-    display: inline-block;
-    margin-right: 10px;
-    animation: spin 1s linear infinite;
-}
-</style>
 
 <div class="container-xxl container-p-y">
     {{-- Alert untuk Supervisor yang belum ada pegawai mentoring --}}
@@ -37,63 +26,55 @@
             'kehadiranSakitSupervisor' => $kehadiranSakitSupervisor,
             'kehadiranCutiSupervisor' => $kehadiranCutiSupervisor,
             'kehadiranTugasLuarSupervisor' => $kehadiranTugasLuarSupervisor,
-            'kehadiranTugasKedinasSupervisor' => $kehadiranTugasKedinasSupervisor,
+            'kehadiranTugasKedinasanSupervisor' => $kehadiranTugasKedinasanSupervisor,
             'kehadiranHadirPegawai' => $kehadiranHadirPegawai,
             'kehadiranIzinPegawai' => $kehadiranIzinPegawai,
             'kehadiranSakitPegawai' => $kehadiranSakitPegawai,
             'kehadiranCutiPegawai' => $kehadiranCutiPegawai,
             'kehadiranTugasLuarPegawai' => $kehadiranTugasLuarPegawai,
-            'kehadiranTugasKedinasPegawai' => $kehadiranTugasKedinasPegawai,
+            'kehadiranTugasKedinasanPegawai' => $kehadiranTugasKedinasanPegawai,
             'jumlahPegawai' => $jumlahPegawai,
             'jumlahSupervisor' => $jumlahSupervisor,
             'jumlahLogHarian' => $jumlahLogHarian,
             'jumlahLaporanBulanan' => $jumlahLaporanBulanan,
             'pegawaiSudahLogHarian' => $pegawaiSudahLogHarian,
-            'sudahIsiLaporanBulanIni' => $sudahIsiLaporanBulanIni
+            'supervisorSudahLaporanBulanan' => $supervisorSudahLaporanBulanan
         ]" />
     @elseif (Auth::user()->role == 'supervisor')
         <x-dashboard-page.supervisor 
         :data="[
-            'kehadiranHadir' => $kehadiranHadir,
-            'kehadiranIzin' => $kehadiranIzin,
-            'kehadiranSakit' => $kehadiranSakit,
-            'kehadiranCuti' => $kehadiranCuti,
-            'kehadiranTugasLuar' => $kehadiranTugasLuar,
-            'kehadiranTugasKedinasan' => $kehadiranTugasKedinasan,
             'kehadiranHadirSupervisor' => $kehadiranHadirSupervisor,
             'kehadiranIzinSupervisor' => $kehadiranIzinSupervisor,
             'kehadiranSakitSupervisor' => $kehadiranSakitSupervisor,
             'kehadiranCutiSupervisor' => $kehadiranCutiSupervisor,
             'kehadiranTugasLuarSupervisor' => $kehadiranTugasLuarSupervisor,
-            'kehadiranTugasKedinasSupervisor' => $kehadiranTugasKedinasSupervisor,
+            'kehadiranTugasKedinasanSupervisor' => $kehadiranTugasKedinasanSupervisor,
             'kehadiranHadirPegawai' => $kehadiranHadirPegawai,
             'kehadiranIzinPegawai' => $kehadiranIzinPegawai,
             'kehadiranSakitPegawai' => $kehadiranSakitPegawai,
             'kehadiranCutiPegawai' => $kehadiranCutiPegawai,
             'kehadiranTugasLuarPegawai' => $kehadiranTugasLuarPegawai,
-            'kehadiranTugasKedinasPegawai' => $kehadiranTugasKedinasPegawai,
+            'kehadiranTugasKedinasanPegawai' => $kehadiranTugasKedinasanPegawai,
             'jumlahPegawai' => $jumlahPegawai,
             'jumlahLogHarian' => $jumlahLogHarian,
             'jumlahLaporanBulanan' => $jumlahLaporanBulanan,
             'pegawaiSudahLogHarian' => $pegawaiSudahLogHarian,
-            'sudahIsiLaporanBulanIni' => $sudahIsiLaporanBulanIni,
+            'supervisorSudahLaporanBulanan' => $supervisorSudahLaporanBulanan,
             'hasMentoring' => $hasMentoring,
             'data' => $data
         ]" />
     @else
         <x-dashboard-page.pegawai 
         :data="[
-            'kehadiranHadir' => $kehadiranHadir,
-            'kehadiranIzin' => $kehadiranIzin,
-            'kehadiranSakit' => $kehadiranSakit,
-            'kehadiranCuti' => $kehadiranCuti,
-            'kehadiranTugasLuar' => $kehadiranTugasLuar,
-            'kehadiranTugasKedinasan' => $kehadiranTugasKedinasan,
+            'kehadiranHadirPegawai' => $kehadiranHadirPegawai,
+            'kehadiranIzinPegawai' => $kehadiranIzinPegawai,
+            'kehadiranSakitPegawai' => $kehadiranSakitPegawai,
+            'kehadiranCutiPegawai' => $kehadiranCutiPegawai,
+            'kehadiranTugasLuarPegawai' => $kehadiranTugasLuarPegawai,
+            'kehadiranTugasKedinasanPegawai' => $kehadiranTugasKedinasanPegawai,
             'jumlahPegawai' => $jumlahPegawai,
             'jumlahLogHarian' => $jumlahLogHarian,
-            'jumlahLaporanBulanan' => $jumlahLaporanBulanan,
             'pegawaiSudahLogHarian' => $pegawaiSudahLogHarian,
-            'sudahIsiLaporanBulanIni' => $sudahIsiLaporanBulanIni,
             'data' => $data
         ]" />
     @endif
@@ -121,12 +102,13 @@
     var userId = {{ Auth::id() }};
     var userRole = '{{ Auth::user()->role }}';
     var userJabatan = '{{ Auth::user()->jabatan ? strtolower(Auth::user()->jabatan->jabatan) : "" }}';
+    var userHariKerja = '{{ Auth::user()->sistem_kerja }}';
     
     // Cek apakah user dikecualikan dari validasi 
     // User ID 12: dikecualikan dari validasi lokasi DAN waktu
     // Petugas Keamanan: dikecualikan dari validasi waktu saja, TETAP validasi lokasi
     var isExemptFromTimeValidation = userId === 12 || (userRole === 'pegawai' && userJabatan === 'petugas keamanan');
-    var isExemptFromLocationValidation = userId === 12; // HANYA user ID 12
+    var isExemptFromLocationValidation = userId === 12 || userHariKerja === 'BDH' || userHariKerja === 'BDS';
     
     // Status aplikasi
     var isWithinRadius = false;          // Status apakah dalam radius kantor
@@ -339,6 +321,7 @@
      */
     function updateMapAndDistance(userLat, userLng) {
         var mapFrame = document.getElementById('map');
+        var sistemKerjaInfo = document.getElementById('sistem_kerja_info');
         var distanceInfo = document.getElementById('distance_info');
         
         if (!mapFrame) {
@@ -351,6 +334,14 @@
             isWithinRadius = true;
             
             if (distanceInfo) {
+                @if (Auth::user()->sistem_kerja == 'BDH')
+                    sistemKerjaInfo.innerHTML = '<i class="ri-home-2-line me-2"></i> Anda bekerja dari rumah (BDH)';
+                @else (Auth::user()->sistem_kerja == 'BDS')
+                    sistemKerjaInfo.innerHTML = '<i class="ri-global-line me-2"></i> Anda bekerja dari mana saja (BDS)';
+                @endif
+                sistemKerjaInfo.style.display = 'block';
+                sistemKerjaInfo.classList.remove('alert-danger', 'alert-success');
+                sistemKerjaInfo.classList.add('alert-info');
                 distanceInfo.innerHTML = '<div class="d-flex flex-column"><small><i class="ri-information-line"></i> Anda dikecualikan dari validasi lokasi</small></div>';
                 distanceInfo.style.display = 'block';
                 distanceInfo.classList.remove('alert-danger', 'alert-success');

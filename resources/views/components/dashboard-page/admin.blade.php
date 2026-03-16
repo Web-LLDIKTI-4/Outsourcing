@@ -4,28 +4,48 @@
 
 @php
     // Data kehadiran terpisah untuk supervisor
-    $kehadiranHadirSupervisor = $data['kehadiranHadirSupervisor'] ?? 0;
-    $kehadiranIzinSupervisor = $data['kehadiranIzinSupervisor'] ?? 0;
-    $kehadiranSakitSupervisor = $data['kehadiranSakitSupervisor'] ?? 0;
-    $kehadiranCutiSupervisor = $data['kehadiranCutiSupervisor'] ?? 0;
-    $kehadiranTugasLuarSupervisor = $data['kehadiranTugasLuarSupervisor'] ?? 0;
-    $kehadiranTugasKedinasSupervisor = $data['kehadiranTugasKedinasSupervisor'] ?? 0;
+    $kehadiranHadirSupervisor = $data['kehadiranHadirSupervisor'];
+    $kehadiranIzinSupervisor = $data['kehadiranIzinSupervisor'];
+    $kehadiranSakitSupervisor = $data['kehadiranSakitSupervisor'];
+    $kehadiranCutiSupervisor = $data['kehadiranCutiSupervisor'];
+    $kehadiranTugasLuarSupervisor = $data['kehadiranTugasLuarSupervisor'];
+    $kehadiranTugasKedinasanSupervisor = $data['kehadiranTugasKedinasanSupervisor'];
     
     // Data kehadiran terpisah untuk pegawai
-    $kehadiranHadirPegawai = $data['kehadiranHadirPegawai'] ?? 0;
-    $kehadiranIzinPegawai = $data['kehadiranIzinPegawai'] ?? 0;
-    $kehadiranSakitPegawai = $data['kehadiranSakitPegawai'] ?? 0;
-    $kehadiranCutiPegawai = $data['kehadiranCutiPegawai'] ?? 0;
-    $kehadiranTugasLuarPegawai = $data['kehadiranTugasLuarPegawai'] ?? 0;
-    $kehadiranTugasKedinasPegawai = $data['kehadiranTugasKedinasPegawai'] ?? 0;
+    $kehadiranHadirPegawai = $data['kehadiranHadirPegawai'];
+    $kehadiranIzinPegawai = $data['kehadiranIzinPegawai'];
+    $kehadiranSakitPegawai = $data['kehadiranSakitPegawai'];
+    $kehadiranCutiPegawai = $data['kehadiranCutiPegawai'];
+    $kehadiranTugasLuarPegawai = $data['kehadiranTugasLuarPegawai'];
+    $kehadiranTugasKedinasanPegawai = $data['kehadiranTugasKedinasanPegawai'];
 
-    $jumlahPegawai = $data['jumlahPegawai'] ?? 0;
-    $jumlahSupervisor = $data['jumlahSupervisor'] ?? 0;
-    $jumlahLogHarian = $data['jumlahLogHarian'] ?? 0;
-    $jumlahLaporanBulanan = $data['jumlahLaporanBulanan'] ?? 0;
+    $jumlahPegawai = $data['jumlahPegawai'];
+    $jumlahSupervisor = $data['jumlahSupervisor'];
+    $jumlahLogHarian = $data['jumlahLogHarian'];
+    $jumlahLaporanBulanan = $data['jumlahLaporanBulanan'];
 
-    $pegawaiSudahLogHarian = $data['pegawaiSudahLogHarian'] ?? 0;
-    $sudahIsiLaporanBulanIni = $data['sudahIsiLaporanBulanIni'] ?? false;
+    $pegawaiSudahLogHarian = $data['pegawaiSudahLogHarian'];
+    $supervisorSudahLaporanBulanan = $data['supervisorSudahLaporanBulanan'];
+
+    $hariDalamBulan = now()->daysInMonth;
+    $isSupervisor = Auth::user()->role === 'supervisor';
+
+    // Untuk supervisor, data supervisor adalah data personal (maksimal per bulan = jumlah hari).
+    // Untuk admin, data supervisor/pegawai adalah agregat semua user (maksimal = jumlah user x hari).
+    $totalKehadiranSupervisor = $isSupervisor
+        ? $hariDalamBulan
+        : ($jumlahSupervisor * $hariDalamBulan);
+    $totalKehadiranPegawai = $jumlahPegawai * $hariDalamBulan;
+
+    $calculatePercentage = function ($part, $total) {
+        if ($total <= 0) {
+            return '0%';
+        }
+
+        $percent = ($part / $total) * 100;
+
+        return number_format(min(100, $percent), 2) . '%';
+    };
 @endphp
 
 <div class="d-flex flex-column flex-md-row gap-5">
@@ -52,7 +72,7 @@
             </div>
             <div class="d-flex align-items-center mb-6">
                 <div class="avatar">
-                    <div class="avatar-initial bg-label-{{ Auth::user()->role == 'supervisor' ? ($sudahIsiLaporanBulanIni ? 'success' : 'warning') : 'info' }} rounded">
+                    <div class="avatar-initial bg-label-{{ Auth::user()->role == 'supervisor' ? ($supervisorSudahLaporanBulanan ? 'success' : 'warning') : 'info' }} rounded">
                         <i class="ri-file-chart-line ri-24px"></i>
                     </div>
                 </div>
@@ -63,14 +83,14 @@
                     @if(Auth::user()->role == 'supervisor')
                         <small>
                             {{ $jumlahLaporanBulanan }} total laporan
-                            @if($sudahIsiLaporanBulanIni)
+                            @if($supervisorSudahLaporanBulanan)
                                 <span class="badge bg-success ms-1">Bulan ini sudah diisi</span>
                             @else
                                 <span class="badge bg-warning ms-1">Bulan ini belum diisi</span>
                             @endif
                         </small>
                     @else
-                        <small>{{ $jumlahLaporanBulanan }} dari {{ $jumlahSupervisor }} Supervisor @if($jumlahSupervisor > 0)({{ number_format(($jumlahLaporanBulanan / $jumlahSupervisor) * 100, 2) }}%)@endif</small>
+                        <small>{{ $jumlahLaporanBulanan }} dari {{ $jumlahSupervisor }} Supervisor {{ $calculatePercentage($jumlahLaporanBulanan, $jumlahSupervisor) }}</small>
                     @endif
                 </div>
             </div>
@@ -86,7 +106,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Hadir</small>
-                            <strong>{{$kehadiranHadirSupervisor}} @if($jumlahSupervisor > 0)({{ number_format(($kehadiranHadirSupervisor / $jumlahSupervisor) * 100, 2) }}%)@endif</strong>
+                            <strong>{{$kehadiranHadirSupervisor}} {{ $calculatePercentage($kehadiranHadirSupervisor, $totalKehadiranSupervisor) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -99,7 +119,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Izin</small>
-                            <strong>{{$kehadiranIzinSupervisor}} @if($jumlahSupervisor > 0)({{ number_format(($kehadiranIzinSupervisor / $jumlahSupervisor) * 100, 2) }}%)@endif</strong>
+                            <strong>{{$kehadiranIzinSupervisor}} {{ $calculatePercentage($kehadiranIzinSupervisor, $totalKehadiranSupervisor) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -112,7 +132,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Sakit</small>
-                            <strong>{{$kehadiranSakitSupervisor}} @if($jumlahSupervisor > 0)({{ number_format(($kehadiranSakitSupervisor / $jumlahSupervisor) * 100, 2) }}%)@endif</strong>
+                            <strong>{{$kehadiranSakitSupervisor}} {{ $calculatePercentage($kehadiranSakitSupervisor, $totalKehadiranSupervisor) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -125,7 +145,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Cuti</small>
-                            <strong>{{$kehadiranCutiSupervisor}} @if($jumlahSupervisor > 0)({{ number_format(($kehadiranCutiSupervisor / $jumlahSupervisor) * 100, 2) }}%)@endif</strong>
+                            <strong>{{$kehadiranCutiSupervisor}} {{ $calculatePercentage($kehadiranCutiSupervisor, $totalKehadiranSupervisor) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -138,7 +158,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Tugas Luar</small>
-                            <strong>{{$kehadiranTugasLuarSupervisor}} @if($jumlahSupervisor > 0)({{ number_format(($kehadiranTugasLuarSupervisor / $jumlahSupervisor) * 100, 2) }}%)@endif</strong>
+                            <strong>{{$kehadiranTugasLuarSupervisor}} {{ $calculatePercentage($kehadiranTugasLuarSupervisor, $totalKehadiranSupervisor) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -151,7 +171,7 @@
                         </div>
                         <div class="ms-2">
                             <small class="text-muted d-block">Tugas Kedinasan</small>
-                            <strong>{{$kehadiranTugasKedinasSupervisor}} @if($jumlahSupervisor > 0)({{ number_format(($kehadiranTugasKedinasSupervisor / $jumlahSupervisor) * 100, 2) }}%)@endif</strong>
+                            <strong>{{$kehadiranTugasKedinasanSupervisor}} {{ $calculatePercentage($kehadiranTugasKedinasanSupervisor, $totalKehadiranSupervisor) }}</strong>
                         </div>
                     </div>
                 </div>
@@ -219,7 +239,7 @@
                             </div>
                             <div class="ms-2">
                                 <small class="text-muted d-block">Hadir</small>
-                                <strong>{{$kehadiranHadirPegawai}} @if($jumlahPegawai > 0)({{ number_format(($kehadiranHadirPegawai / $jumlahPegawai) * 100, 2) }}%)@endif</strong>
+                                <strong>{{$kehadiranHadirPegawai}} {{ $calculatePercentage($kehadiranHadirPegawai, $totalKehadiranPegawai) }}</strong>
                             </div>
                         </div>
                     </div>
@@ -232,7 +252,7 @@
                             </div>
                             <div class="ms-2">
                                 <small class="text-muted d-block">Izin</small>
-                                <strong>{{$kehadiranIzinPegawai}} @if($jumlahPegawai > 0)({{ number_format(($kehadiranIzinPegawai / $jumlahPegawai) * 100, 2) }}%)@endif</strong>
+                                <strong>{{$kehadiranIzinPegawai}} {{ $calculatePercentage($kehadiranIzinPegawai, $totalKehadiranPegawai) }}</strong>
                             </div>
                         </div>
                     </div>
@@ -245,7 +265,7 @@
                             </div>
                             <div class="ms-2">
                                 <small class="text-muted d-block">Sakit</small>
-                                <strong>{{$kehadiranSakitPegawai}} @if($jumlahPegawai > 0)({{ number_format(($kehadiranSakitPegawai / $jumlahPegawai) * 100, 2) }}%)@endif</strong>
+                                <strong>{{$kehadiranSakitPegawai}} {{ $calculatePercentage($kehadiranSakitPegawai, $totalKehadiranPegawai) }}</strong>
                             </div>
                         </div>
                     </div>
@@ -258,7 +278,7 @@
                             </div>
                             <div class="ms-2">
                                 <small class="text-muted d-block">Cuti</small>
-                                <strong>{{$kehadiranCutiPegawai}} @if($jumlahPegawai > 0)({{ number_format(($kehadiranCutiPegawai / $jumlahPegawai) * 100, 2) }}%)@endif</strong>
+                                <strong>{{$kehadiranCutiPegawai}} {{ $calculatePercentage($kehadiranCutiPegawai, $totalKehadiranPegawai) }}</strong>
                             </div>
                         </div>
                     </div>
@@ -271,7 +291,7 @@
                             </div>
                             <div class="ms-2">
                                 <small class="text-muted d-block">Tugas Luar</small>
-                                <strong>{{$kehadiranTugasLuarPegawai}} @if($jumlahPegawai > 0)({{ number_format(($kehadiranTugasLuarPegawai / $jumlahPegawai) * 100, 2) }}%)@endif</strong>
+                                <strong>{{$kehadiranTugasLuarPegawai}} {{ $calculatePercentage($kehadiranTugasLuarPegawai, $totalKehadiranPegawai) }}</strong>
                             </div>
                         </div>
                     </div>
@@ -284,7 +304,7 @@
                             </div>
                             <div class="ms-2">
                                 <small class="text-muted d-block">Tugas Kedinasan</small>
-                                <strong>{{$kehadiranTugasKedinasPegawai}} @if($jumlahPegawai > 0)({{ number_format(($kehadiranTugasKedinasPegawai / $jumlahPegawai) * 100, 2) }}%)@endif</strong>
+                                <strong>{{$kehadiranTugasKedinasanPegawai}} {{ $calculatePercentage($kehadiranTugasKedinasanPegawai, $totalKehadiranPegawai) }}</strong>
                             </div>
                         </div>
                     </div>

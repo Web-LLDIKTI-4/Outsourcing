@@ -81,7 +81,8 @@ class UserController extends Controller
             'name' => 'required',
             'email' => 'required|email|unique:users,email',
             'password' => 'required', // Validasi numerik
-            'role' => 'required|in:admin,supervisor'
+            'role' => 'required|in:admin,supervisor',
+            'sistem_kerja' => 'required|in:BDK,BDH,BDS'
         ], [
             'name.required' => 'Nama harus di isi.',
             'email.required' => 'Email harus di isi.',
@@ -89,7 +90,9 @@ class UserController extends Controller
             'email.unique' => 'Email sudah digunakan!',
             'password.required' => 'Password harus di isi.',
             'role.required' => 'Role harus di isi.',
-            'role.in' => 'Role harus admin atau supervisor.'
+            'role.in' => 'Role harus admin atau supervisor.',
+            'sistem_kerja.required' => 'Sistem kerja harus di isi.',
+            'sistem_kerja.in' => 'Sistem kerja tidak valid.'
         ]);
 
         $validator->after(function ($validator) use ($request) {
@@ -113,6 +116,7 @@ class UserController extends Controller
             'email' => $request->email,
             'role' => $request->role,
             'password' => Hash::make($request->password),
+            'sistem_kerja' => $request->sistem_kerja,
         ];
         User::insert($data);
 
@@ -132,11 +136,14 @@ class UserController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required',
             'email' => 'required|email|unique:users,email,'.$id,
+            'sistem_kerja' => 'required|in:BDK,BDH,BDS'
         ], [
             'name.required' => 'Nama harus di isi.',
             'email.required' => 'Email harus di isi.',
             'email.unique' => 'Email sudah digunakan!',
             'email.email' => 'Email harus tidak valid.',
+            'sistem_kerja.required' => 'Sistem kerja harus di isi.',
+            'sistem_kerja.in' => 'Sistem kerja tidak valid.'
         ]);
 
         $validator->after(function ($validator) use ($request, $id) {
@@ -158,6 +165,7 @@ class UserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'role' => $request->role,
+            'sistem_kerja' => $request->sistem_kerja,
         ];
 
         if ($request->password) {
@@ -182,14 +190,17 @@ class UserController extends Controller
             'name' => 'required',
             'email' => 'required|email|unique:users,email',
             'password' => 'required', // Validasi numerik
-            'role' => 'required'
+            'role' => 'required',
+            'sistem_kerja' => 'required|in:BDK,BDH,BDS'
         ], [
             'name.required' => 'Nama harus di isi.',
             'email.required' => 'Email harus di isi.',
             'email.email' => 'Email harus tidak valid.',
             'email.unique' => 'Email sudah digunakan!',
             'password.required' => 'Password harus di isi.',
-            'role.required' => 'Role harus di isi.'
+            'role.required' => 'Role harus di isi.',
+            'sistem_kerja.required' => 'Sistem kerja harus di isi.',
+            'sistem_kerja.in' => 'Sistem kerja tidak valid.'
         ]);
 
         $validator->after(function ($validator) use ($request) {
@@ -213,6 +224,7 @@ class UserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'role' => $request->role,
+            'sistem_kerja' => $request->sistem_kerja,
             'password' => Hash::make($request->password),
         ];
 
@@ -235,11 +247,14 @@ class UserController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required',
             'email' => 'required|email|unique:users,email,'.$id,
+            'sistem_kerja' => 'required|in:BDK,BDH,BDS'
         ], [
             'name.required' => 'Nama harus di isi.',
             'email.required' => 'Email harus di isi.',
             'email.email' => 'Email harus tidak valid.',
-            'email.unique' => 'Email sudah digunakan!'
+            'email.unique' => 'Email sudah digunakan!',
+            'sistem_kerja.required' => 'Sistem kerja harus di isi.',
+            'sistem_kerja.in' => 'Sistem kerja tidak valid.'
         ]);
 
         if ($validator->fails()) {
@@ -253,6 +268,7 @@ class UserController extends Controller
             'jabatan_id' => $request->jabatan ?? null,
             'name' => $request->name,
             'email' => $request->email,
+            'sistem_kerja' => $request->sistem_kerja,
         ];
         if ($request->password) {
             $data['password'] = Hash::make($request->password);

@@ -186,7 +186,7 @@ class LogKehadiranController extends Controller
         ]);
 
         $validator->after(function($validator) use ($request, $mode) {
-            // Validasi waktu berdasarkan jabatan - hanya untuk pegawai
+            // Validasi waktu berdasarkan jabatan - hanya untuk pegawai dan bukan user id 12
             $user = Auth::user();
             if ($user && $user->role === 'pegawai' && $user->jabatan) {
                 $jabatan = strtolower($user->jabatan->jabatan ?? '');
@@ -207,8 +207,8 @@ class LogKehadiranController extends Controller
             $user = Auth::user();
             $isExemptFromLocationCheck = false;
             
-            // Pengecualian HANYA untuk user id 12
-            if (Auth::id() === 12) {
+            // Pengecualian HANYA untuk user id 12 untuk validasi lokasi
+            if (Auth::id() === 12 || (Auth::user()->sistem_kerja === 'BDH' || Auth::user()->sistem_kerja === 'BDS')) {
                 $isExemptFromLocationCheck = true;
             }
             

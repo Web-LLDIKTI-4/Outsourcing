@@ -14,19 +14,27 @@
     </div>
     <div class="row">   
         <div class="form-group col form-floating form-floating-outline mb-6">
-            <input type="text" name="password" class="form-control form-control-sm">
-            <label>Password</label>
-        </div>
-        <div class="form-group col form-floating form-floating-outline mb-6">
-            <select id="role" class="form-control form-control-sm">
+            <select id="role" name="role" class="form-control form-control-sm">
                 <option value="" selected>-- Pilih --</option>
                 @foreach($role as $val)
                     <option value="{{ $val }}" @if($data->role == $val) selected @endif>{{ ucwords($val) }}</option>
                 @endforeach
             </select>
             <label>Role</label>
-            <input type="hidden" name="role" value="{{$data->role}}"/>
         </div>
+        <div class="form-group col form-floating form-floating-outline mb-6">
+            <select id="sistem_kerja" name="sistem_kerja" class="form-control form-control-sm">
+                <option value="" selected>-- Pilih --</option>
+                <option value="BDH" @if($data->sistem_kerja == 'BDH') selected @endif>Bekerja Dari Rumah</option>
+                <option value="BDK" @if($data->sistem_kerja == 'BDK') selected @endif>Bekerja Dari Kantor</option>
+                <option value="BDS" @if($data->sistem_kerja == 'BDS') selected @endif>Bekerja Dari Mana Saja</option>
+            </select>
+            <label>Hari Kerja</label>
+        </div>
+    </div>
+    <div class="form-group col form-floating form-floating-outline mb-6">
+        <input type="text" name="password" class="form-control form-control-sm">
+        <label>Password</label>
     </div>
     <hr>
     <x-button type="submit" id="btnSubmit_ubah-user">
