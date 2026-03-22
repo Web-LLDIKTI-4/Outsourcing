@@ -190,20 +190,20 @@
                 <div class="divider">
                     <div class="divider-text"><h4><i class="ri-calendar-todo-line"></i> {{ date("Y-m-d") }}</h4></div>
                 </div>
-                @if($dataKehadiran && in_array($dataKehadiran->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan', 'libur nasional']))
+                @if($data && in_array($data->status, ['izin', 'sakit', 'cuti', 'tugas luar', 'tugas kedinasan', 'libur nasional']))
                     <div class="alert alert-info d-flex align-items-center mb-3" role="alert">
                         <i class="ri-information-line me-2"></i>
-                        <div>Anda sudah mengajukan <strong>{{ ucfirst($dataKehadiran->status) }}</strong> untuk hari ini.</div>
+                        <div>Anda sudah mengajukan <strong>{{ ucfirst($data->status) }}</strong> untuk hari ini.</div>
                     </div>
                 @else
-                    <span id="lokasi_status" class="text-info d-flex justify-content-center mb-2"><i class="ri-loader-4-line spin-icon"></i> Mengambil lokasi...</span>
+                    <span id="lokasi_status" class="text-info d-flex justify-content-center mb-2"></span>
                     <span id="waktu_error" class="text-danger d-flex justify-content-center mb-2"></span>
                     <span id="tanggal_error" class="text-danger d-flex justify-content-center"></span>
                 @endif
                 <div class="d-flex justify-content-center">
                     <div class="row">
                     <div class="col ">
-                        <form method="post" action="{{ route('kehadiran.store') }}" id="form-datang">
+                        <form method="post" action="{{ route('kehadiran.store') }}">
                             @csrf
                             @method('POST')
                             <input type="hidden" name="mode" value="datang">
@@ -220,7 +220,7 @@
                         </form>
                     </div>
                     <div class="col">
-                        <form method="post" action="{{ route('kehadiran.store') }}" id="form-pulang">
+                        <form method="post" action="{{ route('kehadiran.store') }}">
                             @csrf
                             @method('POST')
                             <input type="hidden" name="mode" value="pulang">

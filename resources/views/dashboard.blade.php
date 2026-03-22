@@ -87,11 +87,11 @@
     // ==========================================
     
     // Elemen DOM
+    var btnTambahLog = document.getElementById('btnTambahLog');
     var lokasiStatus = document.getElementById('lokasi_status');
     var waktuError = document.getElementById('waktu_error');
     var btnDatang = document.getElementById('btnSubmit_form-datang');
     var btnPulang = document.getElementById('btnSubmit_form-pulang');
-    var btnTambahLog = document.getElementById('btnTambahLog');
     
     // Exit early jika elemen tidak ada (misalnya untuk admin atau sudah izin)
     if (!btnDatang || !btnPulang || !lokasiStatus) {
@@ -448,24 +448,24 @@
     // ==========================================
     
     // Handler untuk form datang
-    document.getElementById('form-datang').addEventListener('submit', function(e) {
-        if (!validateBeforeSubmit(btnDatang)) {
-            e.preventDefault();
-            return false;
-        }
-        btnDatang.disabled = true;
-        btnDatang.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...';
-    });
+    // document.getElementById('form-datang').addEventListener('submit', function(e) {
+    //     if (!validateBeforeSubmit(btnDatang)) {
+    //         e.preventDefault();
+    //         return false;
+    //     }
+    //     btnDatang.disabled = true;
+    //     btnDatang.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...';
+    // });
     
     // Handler untuk form pulang
-    document.getElementById('form-pulang').addEventListener('submit', function(e) {
-        if (!validateBeforeSubmit(btnPulang)) {
-            e.preventDefault();
-            return false;
-        }
-        btnPulang.disabled = true;
-        btnPulang.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...';
-    });
+    // document.getElementById('form-pulang').addEventListener('submit', function(e) {
+    //     if (!validateBeforeSubmit(btnPulang)) {
+    //         e.preventDefault();
+    //         return false;
+    //     }
+    //     btnPulang.disabled = true;
+    //     btnPulang.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...';
+    // });
     
     
     // ==========================================
@@ -485,7 +485,7 @@
         btnTambahLog.disabled = true;
         btnTambahLog.title = 'Sedang mengambil lokasi...';
     }
-    updateLocationStatus('loading', '<i class="ri-loader-line"></i> Mengambil lokasi...', false);
+    updateLocationStatus('loading', '<i class="ri-loader-line spin-icon"></i> Mengambil lokasi...', false);
     
     // Cek dukungan geolocation
     if (!navigator.geolocation) {

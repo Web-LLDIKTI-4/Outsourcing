@@ -96,14 +96,14 @@
                     </div>
                 @endif
                 
-                <span id="lokasi_status" class="text-info d-flex justify-content-center mb-2"><i class="ri-loader-4-line spin-icon"></i> Mengambil lokasi...</span>
+                <span id="lokasi_status" class="text-info d-flex justify-content-center mb-2"></span>
                 <span id="waktu_error" class="text-danger d-flex justify-content-center mb-2"></span>
                 <span id="tanggal_error" class="text-danger d-flex justify-content-center"></span>
             @endif
             <div class="d-flex justify-content-center">
                 <div class="row">
                     <div class="col ">
-                        <form method="post" action="{{ route('kehadiran.store') }}" id="form-datang">
+                        <form method="post" action="{{ route('kehadiran.store') }}">
                             @csrf
                             @method('POST')
                             <input type="hidden" name="mode" value="datang">
@@ -121,7 +121,7 @@
                         </form>
                     </div>
                     <div class="col">
-                        <form method="post" action="{{ route('kehadiran.store') }}" id="form-pulang">
+                        <form method="post" action="{{ route('kehadiran.store') }}">
                             @csrf
                             @method('POST')
                             <input type="hidden" name="mode" value="pulang">
