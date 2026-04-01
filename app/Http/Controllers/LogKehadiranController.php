@@ -300,8 +300,7 @@ class LogKehadiranController extends Controller
         }
                             
         if($cekdata) {
-            
-            //update
+            // Absensi pulang - update data yang sudah ada
             if($mode === "datang") {
                 $data = [
                     'tanggal' => date("Y-m-d"),
@@ -319,7 +318,7 @@ class LogKehadiranController extends Controller
             $cekdata->update($data);
             $message = 'Anda berhasil melakukan absensi pulang, pada pukul ' . date("H:i") . ' WIB.';
         } else {
-            //insert
+            // Absensi datang - insert data baru
             if($mode === "datang") {
                 $data = [
                     'tanggal' => date("Y-m-d"),
