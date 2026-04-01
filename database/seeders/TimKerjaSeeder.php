@@ -15,11 +15,7 @@ class TimKerjaSeeder extends Seeder
     public function run()
     {
         \App\Models\TimKerja::create([
-            'timkerja' => 'Tata Usaha, Hubungan Masyarakat, dan Kerjasama'
-        ]);
-
-        \App\Models\TimKerja::create([
-            'timkerja' => 'Penjaminan dan Pengendalian Mutu PT'
+            'timkerja' => 'Staff'
         ]);
     }
 }

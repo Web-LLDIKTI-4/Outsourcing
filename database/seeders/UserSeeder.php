@@ -24,6 +24,7 @@ class UserSeeder extends Seeder
 
         // Tambahkan user Super Visor jika belum ada
         \App\Models\User::firstOrCreate([
+            'tim_kerja_id' => 1, // Sesuaikan dengan jabatan yang ada
             'name' => 'Supervisor',
             'email' => 'supervisor@mail.com',
             'password' => \Illuminate\Support\Facades\Hash::make('123'),
@@ -32,6 +33,7 @@ class UserSeeder extends Seeder
 
         // Tambahkan user pegawai jika belum ada
         \App\Models\User::firstOrCreate([
+            'jabatan_id' => 1, // Sesuaikan dengan jabatan yang ada
             'name' => 'Pegawai',
             'email' => 'pegawai@mail.com',
             'password' => \Illuminate\Support\Facades\Hash::make('123'),

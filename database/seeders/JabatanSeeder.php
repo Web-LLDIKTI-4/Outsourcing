@@ -14,6 +14,13 @@ class JabatanSeeder extends Seeder
      */
     public function run()
     {
-        //
+        \App\Models\Jabatan::create([
+            'tim_kerja_id' => 1,
+            'jabatan' => 'Petugas Kebersihan'
+        ]);
+        \App\Models\Jabatan::create([
+            'tim_kerja_id' => 1,
+            'jabatan' => 'Petugas Keamanan'
+        ]);
     }
 }

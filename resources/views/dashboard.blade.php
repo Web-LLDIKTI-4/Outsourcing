@@ -3,13 +3,19 @@
 @section('container')
 
 <div class="container-xxl container-p-y">
+    <x-header-page 
+        title="Dashboard {{ ucwords(Auth::user()->role) }}" 
+        subtitle="Selamat Datang {{ ucwords(Auth::user()->name) }}"
+        icon="ri-dashboard-line"
+    />
+
     {{-- Alert untuk Supervisor yang belum ada pegawai mentoring --}}
     @if (Auth::user()->role === 'supervisor' && !$hasMentoring)
         <div class="alert alert-warning alert-dismissible d-flex align-items-center mb-4" role="alert">
             <i class="ri-alert-line ri-22px me-2"></i>
             <div class="flex-grow-1">
                 <p class="mb-0">
-                    Adan belum memiliki pegawai. Anda dapat menambahkannya melalui menu <a href="{{ route('mentoring.index') }}" class="alert-link fw-bold">Kelola Pegawai</a>.
+                    Anda belum memiliki pegawai. Anda dapat menambahkannya melalui menu <a href="{{ route('mentoring.index') }}" class="alert-link fw-bold">Kelola Pegawai</a>.
                 </p>
             </div>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
