@@ -354,7 +354,10 @@
                 distanceInfo.classList.add('alert-info');
             }
             
-            var mapUrl = 'https://maps.google.com/maps?q=' + userLat + ',' + userLng + '&z=16&output=embed';
+            var nearestForRoute = findNearestOffice(userLat, userLng);
+            var destinationLat = nearestForRoute ? nearestForRoute.office.latitude : officeLocations[0].latitude;
+            var destinationLng = nearestForRoute ? nearestForRoute.office.longitude : officeLocations[0].longitude;
+            var mapUrl = 'https://maps.google.com/maps?saddr=' + userLat + ',' + userLng + '&daddr=' + destinationLat + ',' + destinationLng + '&ll=' + destinationLat + ',' + destinationLng + '&center=' + destinationLat + ',' + destinationLng + '&z=15&output=embed&travelmode=walking';
             mapFrame.src = mapUrl;
             mapFrame.style.display = 'block';
             return;
@@ -390,7 +393,7 @@
         }
         
         // Tampilkan peta
-        var mapUrl = 'https://maps.google.com/maps?q=' + userLat + ',' + userLng + '&z=16&output=embed';
+        var mapUrl = 'https://maps.google.com/maps?saddr=' + userLat + ',' + userLng + '&daddr=' + nearestData.office.latitude + ',' + nearestData.office.longitude + '&ll=' + nearestData.office.latitude + ',' + nearestData.office.longitude + '&center=' + nearestData.office.latitude + ',' + nearestData.office.longitude + '&z=15&output=embed&travelmode=walking';
         mapFrame.src = mapUrl;
         mapFrame.style.display = 'block';
     }
