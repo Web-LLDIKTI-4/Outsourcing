@@ -421,18 +421,18 @@ class LogKehadiranController extends Controller
         $offices = [
             [
                 'name' => 'LLDIKTI Wilayah IV',
-                'latitude' => -6.8992448,
-                'longitude' => 107.6377182,
+                'latitude' => -6.899236731202102,
+                'longitude' => 107.6377197640757,
             ],
             [
                 'name' => 'Gedung Diklat LLDIKTI Wilayah IV',
-                'latitude' => -6.9332504,
-                'longitude' => 107.7707433,
+                'latitude' => -6.933209182981616,
+                'longitude' => 107.77046143710531,
             ],
             // [
             //     'name' => 'Rumah Saya',
-            //     'latitude' => -6.764743,
-            //     'longitude' => 108.273090,
+            //     'latitude' => -6.764554157694526,
+            //     'longitude' => 108.27304579984633,
             // ],
         ];
 
