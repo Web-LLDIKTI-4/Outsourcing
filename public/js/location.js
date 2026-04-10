@@ -415,10 +415,11 @@
         return;
     }
     
-    // Fungsi rekursif untuk mencoba mengambil lokasi terbaik
-    function getBestLocation(retriesLeft) {
-        if (retriesLeft < 5) {
-            updateLocationStatus('loading', '<i class="ri-loader-line spin-icon"></i> Mencari sinyal GPS stabil... (Percobaan ke-' + (6 - retriesLeft) + ')', false);
+    // Fungsi rekursif untuk mencoba mengambil lokasi terbaik tanpa batas retries
+    var attemptCount = 1;
+    function getBestLocation() {
+        if (attemptCount > 1) {
+            updateLocationStatus('loading', '<i class="ri-loader-line spin-icon"></i> Mencari sinyal stabil (Percobaan ke-' + attemptCount + ')...', false);
         }
 
         navigator.geolocation.getCurrentPosition(
@@ -436,18 +437,16 @@
 
                 // Jika user tidak kebal validasi lokasi dan akurasi buruk
                 if (!isExemptFromLocationValidation && currentAccuracy > MAX_ACCURACY) {
-                    if (retriesLeft > 0) {
-                        // Tunggu 2 detik agar hardware device menyesuaikan, lalu coba ambil titik lagi
-                        setTimeout(function() {
-                            getBestLocation(retriesLeft - 1);
-                        }, 2000);
-                        return; // Hentikan eksekusi UI, tunggu percobaan berikutnya
-                    } else {
-                        // Jika jatah retry sudah habis
-                        isAccuracyValid = false;
-                        radiusChecked = false;
-                        isWithinRadius = false;
-                    }
+                    attemptCount++;
+                    // Tunggu 3 detik agar hardware device menyesuaikan, lalu coba ambil titik lagi tanpa batas
+                    setTimeout(function() {
+                        getBestLocation();
+                    }, 3000);
+                    
+                    // Render status UI untuk menampilkan akurasi buruk saat ini sebelum mencoba lagi
+                    isAccuracyValid = false;
+                    updateButtonStates();
+                    return; 
                 } else {
                     isAccuracyValid = true;
                 }
@@ -464,7 +463,7 @@
                 if (lngPulang) lngPulang.value = userLng;
                 
                 // Update UI
-                updateLocationStatus('success', '<i class="ri-map-pin-line text-success"></i> Lokasi terdeteksi', false);
+                updateLocationStatus('success', '<i class="ri-map-pin-line text-success"></i> Lokasi terdeteksi (Akurasi: ' + Math.round(currentAccuracy) + 'm)', false);
                 updateMapAndDistance(userLat, userLng);
                 
                 // Update status tombol berdasarkan semua validasi
@@ -486,18 +485,19 @@
                 switch(error.code) {
                     case error.PERMISSION_DENIED:
                         errorMsg = 'Akses lokasi ditolak. Izinkan akses lokasi di browser.';
+                        // Jika akses ditolak, hentikan looping
                         break;
                     case error.POSITION_UNAVAILABLE:
                         errorMsg = 'Informasi lokasi tidak tersedia.';
-                        break;
+                        // Coba lagi meski tidak tersedia sementara
+                        attemptCount++;
+                        setTimeout(function() { getBestLocation(); }, 3000);
+                        return;
                     case error.TIMEOUT:
-                        // Jika timeout, coba lagi jika masih ada jatah retry
-                        if (retriesLeft > 0) {
-                            getBestLocation(retriesLeft - 1);
-                            return;
-                        }
-                        errorMsg = 'Waktu permintaan lokasi habis.';
-                        break;
+                        // Jika timeout, coba selamanya
+                        attemptCount++;
+                        getBestLocation();
+                        return;
                     default:
                         errorMsg = 'Gagal mendapatkan lokasi.';
                 }
@@ -512,12 +512,12 @@
             // Options
             {
                 enableHighAccuracy: true,
-                timeout: 10000, // Dipercepat 10 detik agar retry tidak terlalu lama
+                timeout: 5000, // Timeout 5 detik agar looping lebih merespons gagal
                 maximumAge: 0
             }
         );
     }
     
-    // Mulai pencarian lokasi pertama (beri maksimum 5x percobaan)
-    getBestLocation(5);
+    // Mulai pencarian lokasi pertama (tanpa batas retry)
+    getBestLocation();
 })();
