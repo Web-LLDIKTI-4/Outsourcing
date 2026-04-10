@@ -94,6 +94,5 @@
         userHariKerja: '{{ Auth::user()->sistem_kerja }}'
     };
 </script>
-<script src="{{ asset('js/location.js') }}"></script>
-<x-script />
+<script src="{{ asset('js/location.js') }}?v={{ time() }}"></script>
 @stop 
