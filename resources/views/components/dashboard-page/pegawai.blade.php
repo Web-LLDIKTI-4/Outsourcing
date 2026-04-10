@@ -96,9 +96,7 @@
                     </div>
                 @endif
                 
-                <span id="lokasi_status" class="text-info d-flex justify-content-center mb-2"></span>
-                <span id="waktu_error" class="text-danger d-flex justify-content-center mb-2"></span>
-                <span id="tanggal_error" class="text-danger d-flex justify-content-center"></span>
+                <span id="lokasi_status" class="text-info d-flex justify-content-center mb-3"></span>
             @endif
             <div class="d-flex justify-content-center">
                 <div class="row">
@@ -149,21 +147,25 @@
             </div>
 
             @if(!($data && $hasStatusIzin) && (Auth::id() != 12))
-            <!-- Map dan Info Lokasi -->
-            <div class="mt-4">
-                <div id="sistem_kerja_info" class="alert alert-info text-center mb-3" style="display:none;">
-                    <i class="ri-information-line me-2"></i>
-                    <span id="sistem_kerja_text"></span>
-                </div>
-                <div id="distance_info" class="alert alert-info text-center" style="display:none;">
-                    <div class="d-flex flex-column">
-                        <small><i class="ri-map-pin-line"></i> <strong id="nearest_office_name"></strong></small>
-                        <small>Jarak: <strong id="distance_text"></strong></small>
-                        <small id="radius_status"></small>
+                <!-- Map dan Info Lokasi -->
+                <div class="mt-4">
+                    <div id="errorMessageAlert" class="alert alert-danger text-center mb-3" style="display:none;">
+                        <i class="ri-information-line me-2"></i>
+                        <span id="error_message_text"></span>
                     </div>
+                    <div id="infoMessageAlert" class="alert alert-info text-center mb-3" style="display:none;">
+                        <i class="ri-information-line me-2"></i>
+                        <span id="info_message_text"></span>
+                    </div>
+                    <div id="distanceInfoAlert" class="alert alert-info text-center" style="display:none;">
+                        <div class="d-flex flex-column">
+                            <small><i class="ri-map-pin-line"></i> <strong id="nearest_office_name"></strong></small>
+                            <small>Jarak: <strong id="distance_text"></strong></small>
+                            <small id="radius_status"></small>
+                        </div>
+                    </div>
+                    <iframe id="map" style="width: 100%; height: 300px; border: 0; border-radius: 8px; display: none;" allowfullscreen loading="lazy"></iframe>
                 </div>
-                <iframe id="map" style="width: 100%; height: 300px; border: 0; border-radius: 8px; display: none;" allowfullscreen loading="lazy"></iframe>
-            </div>
             @endif
         </div>
     </div>

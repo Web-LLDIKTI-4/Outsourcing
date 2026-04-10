@@ -4,9 +4,21 @@
     // ==========================================
     
     // Elemen DOM
-    var btnTambahLog = document.getElementById('btnTambahLog');
     var lokasiStatus = document.getElementById('lokasi_status');
-    var waktuError = document.getElementById('waktu_error');
+
+    var errorMessageAlert = document.getElementById('errorMessageAlert');
+    var errorMessageText = document.getElementById('error_message_text');
+    var infoMessageAlert = document.getElementById('infoMessageAlert');
+    var infoMessageText = document.getElementById('info_message_text');
+
+    var distanceInfoAlert = document.getElementById('distanceInfoAlert');
+    var nearestOfficeNameEl = document.getElementById('nearest_office_name');
+    var distanceTextEl = document.getElementById('distance_text');
+    var radiusStatus = document.getElementById('radius_status');
+
+    var mapFrame = document.getElementById('map');
+
+    var btnTambahLog = document.getElementById('btnTambahLog');
     var btnDatang = document.getElementById('btnSubmit_form-datang');
     var btnPulang = document.getElementById('btnSubmit_form-pulang');
     
@@ -177,51 +189,50 @@
      */
     function updateButtonStates() {
         var canUseButtons = true;
-        var errorMessage = '';
+        var errorMsg = '';
         
         // Prioritas 1: Cek jam kerja
         if (!checkWorkingHours()) {
             canUseButtons = false;
-            errorMessage = '<i class="ri-time-line"></i> Absensi hanya dapat dilakukan antara jam 06:00 - 20:00 WIB';
+            errorMsg = 'Absensi hanya dapat dilakukan antara jam 06:00 - 20:00 WIB';
         }
         // Prioritas 2: Cek akurasi
         else if (!isAccuracyValid) {
-            return; // Biarkan tombol tetap disabled dengan pesan akurasi yang sudah ditampilkan di info jarak
-            // canUseButtons = false;
-            // errorMessage = '<i class="ri-radar-line"></i> Sinyal GPS lemah / Akurasi rendah (' + Math.round(currentAccuracy) + 'm). Cari ruang terbuka.';
+            canUseButtons = false;
+            errorMsg = 'Sinyal GPS atau Internet lemah bisa jadi lokasi saat ini bukan lokasi anda yang sebenarnya (' + Math.round(currentAccuracy) + 'm). Cari ruang terbuka atau refresh halaman sampai keakuratan tercapai.';
         }
         // Prioritas 3: Cek radius (hanya jika jam kerja valid)
         else if (!isLocationValid()) {
             canUseButtons = false;
             if (radiusChecked) {
-                errorMessage = '<i class="ri-map-pin-line"></i> Anda berada di luar radius kantor (maksimal ' + RADIUS_MAX + ' meter)';
+                errorMsg = 'Anda berada di luar radius kantor (maksimal ' + RADIUS_MAX + ' meter)';
             } else {
-                errorMessage = '<i class="ri-loader-line"></i> Sedang memeriksa lokasi...';
+                errorMsg = 'Sedang memeriksa lokasi...';
             }
         }
 
-        // Update pesan error
-        if (waktuError) {
-            waktuError.innerHTML = errorMessage;
-            if (errorMessage) {
-                waktuError.classList.add('text-danger');
+        // Update peringatan error di atas
+        if (errorMessageAlert && errorMessageText) {
+            if (!canUseButtons && errorMsg !== '') {
+                errorMessageAlert.style.display = 'block';
+                errorMessageText.innerHTML = errorMsg;
             } else {
-                waktuError.classList.remove('text-danger');
+                errorMessageAlert.style.display = 'none';
             }
         }
-        
+
         // Update status tombol
         if (!canUseButtons) {
             // Disable semua tombol jika tidak memenuhi syarat
             btnDatang.disabled = true;
             btnPulang.disabled = true;
-            btnDatang.title = errorMessage.replace(/<[^>]*>/g, ''); // Strip HTML untuk tooltip
-            btnPulang.title = errorMessage.replace(/<[^>]*>/g, '');
+            btnDatang.title = errorMsg;
+            btnPulang.title = errorMsg;
             
             // Disable tombol tambah log jika ada
             if (btnTambahLog) {
                 btnTambahLog.disabled = true;
-                btnTambahLog.title = errorMessage.replace(/<[^>]*>/g, '');
+                btnTambahLog.title = errorMsg;
             }
         } else {
             // Enable tombol sesuai status awal (logic izin/sakit/cuti & waktu absen)
@@ -246,10 +257,6 @@
      * Update informasi jarak dan tampilan peta
      */
     function updateMapAndDistance(userLat, userLng) {
-        var mapFrame = document.getElementById('map');
-        var sistemKerjaInfo = document.getElementById('sistem_kerja_info');
-        var distanceInfo = document.getElementById('distance_info');
-        
         if (!mapFrame) {
             return;
         }
@@ -259,20 +266,17 @@
             radiusChecked = true;
             isWithinRadius = true;
             
-            if (distanceInfo || sistemKerjaInfo) {
+            if (infoMessageAlert) {
                 if (userHariKerja === 'BDH') {
-                    sistemKerjaInfo.innerHTML = '<i class="ri-home-2-line me-2"></i> Anda bekerja dari rumah (BDH)';
+                    infoMessageAlert.style.display = 'block';
+                    infoMessageText.innerHTML = 'Anda bekerja dari rumah (BDH)';
                 } else if (userHariKerja === 'BDS') {
-                    sistemKerjaInfo.innerHTML = '<i class="ri-global-line me-2"></i> Anda bekerja dari mana saja (BDS)';
+                    infoMessageAlert.style.display = 'block';
+                    infoMessageText.innerHTML = 'Anda bekerja dari mana saja (BDS)';
                 }
-                sistemKerjaInfo.style.display = 'block';
-                sistemKerjaInfo.classList.remove('alert-danger', 'alert-success');
-                sistemKerjaInfo.classList.add('alert-info');
-                distanceInfo.innerHTML = '<div class="d-flex flex-column"><small><i class="ri-information-line"></i> Anda dikecualikan dari validasi lokasi</small></div>';
-                distanceInfo.style.display = 'block';
-                distanceInfo.classList.remove('alert-danger', 'alert-success');
-                distanceInfo.classList.add('alert-info');
             }
+
+
             
             var nearestForRoute = findNearestOffice(userLat, userLng);
             var destinationLat = nearestForRoute ? nearestForRoute.office.latitude : officeLocations[0].latitude;
@@ -282,11 +286,19 @@
             mapFrame.style.display = 'block';
             return;
         }
+
+        // Jika akurasi tidak valid, sembunyikan kotak info jarak agar tidak menyesatkan user (jarak meleset 11km)
+        if (!isAccuracyValid) {
+            if (distanceInfoAlert) {
+                distanceInfoAlert.style.display = 'none';
+            }
+            return;
+        }
         
         // Cari kantor terdekat
         var nearestData = findNearestOffice(userLat, userLng);
         
-        if (nearestData && distanceInfo) {
+        if (nearestData && distanceInfoAlert) {
             var distanceText = formatDistance(nearestData.distance);
             
             // Update status radius
@@ -294,29 +306,23 @@
             radiusChecked = true;
             
             // Update tampilan info jarak
-            var nearestOfficeNameEl = document.getElementById('nearest_office_name');
             if (nearestOfficeNameEl) nearestOfficeNameEl.textContent = nearestData?.office?.name;
-            
-            var distanceTextEl = document.getElementById('distance_text');
             if (distanceTextEl) distanceTextEl.textContent = distanceText;
-            
-            var radiusStatus = document.getElementById('radius_status');
             
             if (radiusStatus) {
                 if (isWithinRadius) {
                     radiusStatus.innerHTML = '<span class="badge bg-success"><i class="ri-check-line"></i> Dalam Radius</span>';
-                    distanceInfo.classList.remove('alert-danger');
-                    distanceInfo.classList.add('alert-success');
+                    distanceInfoAlert.classList.remove('alert-danger');
+                    distanceInfoAlert.classList.add('alert-success');
                 } else {
                     radiusStatus.innerHTML = '<span class="badge bg-danger"><i class="ri-close-line"></i> Di Luar Radius (Maks. ' + RADIUS_MAX + 'm)</span>';
-                    distanceInfo.classList.remove('alert-success');
-                    distanceInfo.classList.add('alert-danger');
+                    distanceInfoAlert.classList.remove('alert-success');
+                    distanceInfoAlert.classList.add('alert-danger');
                 }
             }
             
-            distanceInfo.style.display = 'block';
+            distanceInfoAlert.style.display = 'block';
         }
-        
         // Tampilkan peta
         var mapUrl = 'https://maps.google.com/maps?saddr=' + userLat + ',' + userLng + '&daddr=' + nearestData.office.latitude + ',' + nearestData.office.longitude + '&ll=' + nearestData.office.latitude + ',' + nearestData.office.longitude + '&center=' + nearestData.office.latitude + ',' + nearestData.office.longitude + '&z=15&output=embed&travelmode=walking';
         mapFrame.src = mapUrl;
@@ -350,37 +356,37 @@
      * Validasi sebelum form di-submit
      * @returns {boolean} true jika valid, false jika tidak
      */
-    function validateBeforeSubmit(btnElement) {
-        // Validasi 1: Cek jam kerja
-        if (!checkWorkingHours()) {
-            alert('Absensi hanya dapat dilakukan antara jam 06:00 - 20:00 WIB');
-            return false;
-        }
+    // function validateBeforeSubmit(btnElement) {
+    //     // Validasi 1: Cek jam kerja
+    //     if (!checkWorkingHours()) {
+    //         alert('Absensi hanya dapat dilakukan antara jam 06:00 - 20:00 WIB');
+    //         return false;
+    //     }
 
-        // Validasi 2: Cek akurasi
-        // if (!isAccuracyValid) {
-        //     alert('Sinyal GPS lemah / Akurasi rendah (' + Math.round(currentAccuracy) + ' meter). Silakan cari lokasi yang lebih terbuka agar GPS lebih akurat maksimal 100 meter.');
-        //     return false;
-        // }
+    //     // Validasi 2: Cek akurasi
+    //     if (!isAccuracyValid) {
+    //         alert('Sinyal GPS lemah / Akurasi rendah (' + Math.round(currentAccuracy) + ' meter). Silakan cari lokasi yang lebih terbuka agar GPS lebih akurat maksimal 100 meter.');
+    //         return false;
+    //     }
         
-        // Validasi 3: Cek radius
-        if (!isLocationValid()) {
-            alert('Anda berada di luar radius kantor (maksimal ' + RADIUS_MAX + ' meter dari kantor terdekat).');
-            return false;
-        }
+    //     // Validasi 3: Cek radius
+    //     if (!isLocationValid()) {
+    //         alert('Anda berada di luar radius kantor (maksimal ' + RADIUS_MAX + ' meter dari kantor terdekat).');
+    //         return false;
+    //     }
         
-        // Validasi 3: Cek koordinat sudah terisi
-        var form = btnElement.closest('form');
-        var lat = form.querySelector('[name="latitude"]').value;
-        var lng = form.querySelector('[name="longitude"]').value;
+    //     // Validasi 3: Cek koordinat sudah terisi
+    //     var form = btnElement.closest('form');
+    //     var lat = form.querySelector('[name="latitude"]').value;
+    //     var lng = form.querySelector('[name="longitude"]').value;
         
-        if (!lat || !lng) {
-            alert('Lokasi belum terdeteksi. Pastikan GPS aktif dan izinkan akses lokasi.');
-            return false;
-        }
+    //     if (!lat || !lng) {
+    //         alert('Lokasi belum terdeteksi. Pastikan GPS aktif dan izinkan akses lokasi.');
+    //         return false;
+    //     }
         
-        return true;
-    }
+    //     return true;
+    // }
     
     // ==========================================
     // 7. INISIALISASI (Get User Location)
@@ -409,94 +415,109 @@
         return;
     }
     
-    // Ambil lokasi user
-    navigator.geolocation.getCurrentPosition(
-        // Success callback
-        function(position) {
-            var userLat = position.coords.latitude;
-            var userLng = position.coords.longitude;
-            var mapFrame = document.getElementById('map');
-            var distanceInfo = document.getElementById('distance_info');
+    // Fungsi rekursif untuk mencoba mengambil lokasi terbaik
+    function getBestLocation(retriesLeft) {
+        if (retriesLeft < 5) {
+            updateLocationStatus('loading', '<i class="ri-loader-line spin-icon"></i> Mencari sinyal GPS stabil... (Percobaan ke-' + (6 - retriesLeft) + ')', false);
+        }
 
-            // console.log("Lat:", position.coords.latitude);
-            // console.log("Lng:", position.coords.longitude);
-            // console.log("Accuracy (meter):", position.coords.accuracy);
-            
-            // Set koordinat ke hidden input
-            var latDatang = document.getElementById('latitude-datang');
-            var lngDatang = document.getElementById('longitude-datang');
-            var latPulang = document.getElementById('latitude-pulang');
-            var lngPulang = document.getElementById('longitude-pulang');
-            
-            if (latDatang) latDatang.value = userLat;
-            if (lngDatang) lngDatang.value = userLng;
-            if (latPulang) latPulang.value = userLat;
-            if (lngPulang) lngPulang.value = userLng;
-            
-            // Simpan akurasi
-            currentAccuracy = position.coords.accuracy;
+        navigator.geolocation.getCurrentPosition(
+            // Success callback
+            function(position) {
+                var userLat = position.coords.latitude;
+                var userLng = position.coords.longitude;
 
-            if (!isExemptFromLocationValidation) {
-                if (currentAccuracy > MAX_ACCURACY) {
-                    isAccuracyValid = false;
-                    if (distanceInfo) {
-                        distanceInfo.innerHTML = '<div class="d-flex flex-column"><small><i class="ri-alert-line"></i> Akurasi lokasi rendah (' + Math.round(currentAccuracy) + 'm). Pastikan lokasi GPS Anda memiliki sinyal yang baik, coba lakukan absensi di ruang yang lebih terbuka atau coba refresh halaman sampai keakuratan tercapai.</small></div>';
-                        distanceInfo.style.display = 'block';
-                        distanceInfo.classList.remove('alert-danger', 'alert-success', 'alert-info');
-                        distanceInfo.classList.add('alert-warning');
-                    }
+                console.log("Lat:", position.coords.latitude);
+                console.log("Lng:", position.coords.longitude);
+                console.log("Accuracy (meter):", position.coords.accuracy);
+                
+                // Simpan akurasi
+                currentAccuracy = position.coords.accuracy;
 
-                    var nearestForRoute = findNearestOffice(userLat, userLng);
-                    var destinationLat = nearestForRoute ? nearestForRoute.office.latitude : officeLocations[0].latitude;
-                    var destinationLng = nearestForRoute ? nearestForRoute.office.longitude : officeLocations[0].longitude;
-                    var mapUrl = 'https://maps.google.com/maps?saddr=' + userLat + ',' + userLng + '&daddr=' + destinationLat + ',' + destinationLng + '&ll=' + destinationLat + ',' + destinationLng + '&center=' + destinationLat + ',' + destinationLng + '&z=15&output=embed&travelmode=walking';
-                    if (mapFrame) {
-                        mapFrame.src = mapUrl;
-                        mapFrame.style.display = 'block';
+                // Jika user tidak kebal validasi lokasi dan akurasi buruk
+                if (!isExemptFromLocationValidation && currentAccuracy > MAX_ACCURACY) {
+                    if (retriesLeft > 0) {
+                        // Tunggu 2 detik agar hardware device menyesuaikan, lalu coba ambil titik lagi
+                        setTimeout(function() {
+                            getBestLocation(retriesLeft - 1);
+                        }, 2000);
+                        return; // Hentikan eksekusi UI, tunggu percobaan berikutnya
+                    } else {
+                        // Jika jatah retry sudah habis
+                        isAccuracyValid = false;
+                        radiusChecked = false;
+                        isWithinRadius = false;
                     }
                 } else {
                     isAccuracyValid = true;
                 }
-            } else {
-                isAccuracyValid = true;
+                
+                // Set koordinat ke hidden input
+                var latDatang = document.getElementById('latitude-datang');
+                var lngDatang = document.getElementById('longitude-datang');
+                var latPulang = document.getElementById('latitude-pulang');
+                var lngPulang = document.getElementById('longitude-pulang');
+                
+                if (latDatang) latDatang.value = userLat;
+                if (lngDatang) lngDatang.value = userLng;
+                if (latPulang) latPulang.value = userLat;
+                if (lngPulang) lngPulang.value = userLng;
+                
+                // Update UI
+                updateLocationStatus('success', '<i class="ri-map-pin-line text-success"></i> Lokasi terdeteksi', false);
+                updateMapAndDistance(userLat, userLng);
+                
+                // Update status tombol berdasarkan semua validasi
+                updateButtonStates();
+
+                // Tampilkan peta dengan rute dari lokasi user ke kantor terdekat
+                var nearestForRoute = findNearestOffice(userLat, userLng);
+                var destinationLat = nearestForRoute ? nearestForRoute.office.latitude : officeLocations[0].latitude;
+                var destinationLng = nearestForRoute ? nearestForRoute.office.longitude : officeLocations[0].longitude;
+                var mapUrl = 'https://maps.google.com/maps?saddr=' + userLat + ',' + userLng + '&daddr=' + destinationLat + ',' + destinationLng + '&ll=' + destinationLat + ',' + destinationLng + '&center=' + destinationLat + ',' + destinationLng + '&z=15&output=embed&travelmode=walking';
+                if (mapFrame) {
+                    mapFrame.src = mapUrl;
+                    mapFrame.style.display = 'block';
+                }
+            },
+            // Error callback
+            function(error) {
+                var errorMsg = '';
+                switch(error.code) {
+                    case error.PERMISSION_DENIED:
+                        errorMsg = 'Akses lokasi ditolak. Izinkan akses lokasi di browser.';
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        errorMsg = 'Informasi lokasi tidak tersedia.';
+                        break;
+                    case error.TIMEOUT:
+                        // Jika timeout, coba lagi jika masih ada jatah retry
+                        if (retriesLeft > 0) {
+                            getBestLocation(retriesLeft - 1);
+                            return;
+                        }
+                        errorMsg = 'Waktu permintaan lokasi habis.';
+                        break;
+                    default:
+                        errorMsg = 'Gagal mendapatkan lokasi.';
+                }
+                
+                btnDatang.disabled = true;
+                btnPulang.disabled = true;
+                if (btnTambahLog) {
+                    btnTambahLog.disabled = true;
+                }
+                updateLocationStatus('error', '<i class="ri-error-warning-line"></i> ' + errorMsg, true);
+            },
+            // Options
+            {
+                enableHighAccuracy: true,
+                timeout: 10000, // Dipercepat 10 detik agar retry tidak terlalu lama
+                maximumAge: 0
             }
-            
-            // Update UI
-            updateLocationStatus('success', '<i class="ri-map-pin-line text-success"></i> Lokasi terdeteksi', false);
-            updateMapAndDistance(userLat, userLng);
-            
-            // Update status tombol berdasarkan semua validasi
-            updateButtonStates();
-        },
-        // Error callback
-        function(error) {
-            var errorMsg = '';
-            switch(error.code) {
-                case error.PERMISSION_DENIED:
-                    errorMsg = 'Akses lokasi ditolak. Izinkan akses lokasi di browser.';
-                    break;
-                case error.POSITION_UNAVAILABLE:
-                    errorMsg = 'Informasi lokasi tidak tersedia.';
-                    break;
-                case error.TIMEOUT:
-                    errorMsg = 'Waktu permintaan lokasi habis.';
-                    break;
-                default:
-                    errorMsg = 'Gagal mendapatkan lokasi.';
-            }
-            
-            btnDatang.disabled = true;
-            btnPulang.disabled = true;
-            if (btnTambahLog) {
-                btnTambahLog.disabled = true;
-            }
-            updateLocationStatus('error', '<i class="ri-error-warning-line"></i> ' + errorMsg, true);
-        },
-        // Options
-        {
-            enableHighAccuracy: true,
-            timeout: 15000,
-            maximumAge: 0
-        }
-    );
+        );
+    }
+    
+    // Mulai pencarian lokasi pertama (beri maksimum 5x percobaan)
+    getBestLocation(5);
 })();
