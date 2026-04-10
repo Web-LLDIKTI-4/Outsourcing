@@ -199,7 +199,7 @@
         // Prioritas 2: Cek akurasi
         else if (!isAccuracyValid) {
             canUseButtons = false;
-            errorMsg = 'Sinyal GPS atau Internet lemah bisa jadi lokasi saat ini bukan lokasi anda yang sebenarnya (' + Math.round(currentAccuracy) + 'm). Cari ruang terbuka, refresh halaman atau tunggu sampai keakuratan tercapai.';
+            errorMsg = 'Sinyal GPS atau Internet lemah (' + Math.round(currentAccuracy) + 'm). Cari ruang terbuka, refresh halaman atau tunggu sampai keakuratan tercapai.';
         }
         // Prioritas 3: Cek radius (hanya jika jam kerja valid)
         else if (!isLocationValid()) {
