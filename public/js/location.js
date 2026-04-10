@@ -427,9 +427,9 @@
                 var userLat = position.coords.latitude;
                 var userLng = position.coords.longitude;
 
-                console.log("Lat:", position.coords.latitude);
-                console.log("Lng:", position.coords.longitude);
-                console.log("Accuracy (meter):", position.coords.accuracy);
+                // console.log("Lat:", position.coords.latitude);
+                // console.log("Lng:", position.coords.longitude);
+                // console.log("Accuracy (meter):", position.coords.accuracy);
                 
                 // Simpan akurasi
                 currentAccuracy = position.coords.accuracy;
