@@ -426,13 +426,13 @@ class LogKehadiranController extends Controller
             ],
             [
                 'name' => 'Gedung Diklat LLDIKTI Wilayah IV',
-                'latitude' => -6.933209182981616,
-                'longitude' => 107.77046143710531,
+                'latitude' => -6.933264174923097,
+                'longitude' => 107.7706340116194,
             ],
             // [
-            //     'name' => 'Rumah Saya',
-            //     'latitude' => -6.764554157694526,
-            //     'longitude' => 108.27304579984633,
+            //     'name' => 'Kantor Lainnya (Testing)',
+            //     'latitude' => -6.764732851485779,
+            //     'longitude' => 108.27309700304878,
             // ],
         ];
 

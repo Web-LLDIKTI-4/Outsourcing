@@ -49,7 +49,7 @@
             longitude: 107.7706340116194
         },
         // {
-        //     name: 'Kantor Lainnya (Simulasi)',
+        //     name: 'Kantor Lainnya (Testing)',
         //     latitude: -6.764732851485779,
         //     longitude: 108.27309700304878
         // }
@@ -440,7 +440,7 @@
                 if (currentAccuracy > MAX_ACCURACY) {
                     isAccuracyValid = false;
                     if (distanceInfo) {
-                        distanceInfo.innerHTML = '<div class="d-flex flex-column"><small><i class="ri-alert-line"></i> Akurasi lokasi rendah (' + Math.round(currentAccuracy) + 'm). Pastikan lokasi GPS Anda memiliki sinyal yang baik, coba cari di lokasi yang lebih terbuka atau coba refresh halaman.</small></div>';
+                        distanceInfo.innerHTML = '<div class="d-flex flex-column"><small><i class="ri-alert-line"></i> Akurasi lokasi rendah (' + Math.round(currentAccuracy) + 'm). Pastikan lokasi GPS Anda memiliki sinyal yang baik, coba lakukan absensi di ruang yang lebih terbuka atau coba refresh halaman sampai keakuratan tercapai.</small></div>';
                         distanceInfo.style.display = 'block';
                         distanceInfo.classList.remove('alert-danger', 'alert-success', 'alert-info');
                         distanceInfo.classList.add('alert-warning');
