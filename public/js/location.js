@@ -418,9 +418,9 @@
             var mapFrame = document.getElementById('map');
             var distanceInfo = document.getElementById('distance_info');
 
-            console.log("Lat:", position.coords.latitude);
-            console.log("Lng:", position.coords.longitude);
-            console.log("Accuracy (meter):", position.coords.accuracy);
+            // console.log("Lat:", position.coords.latitude);
+            // console.log("Lng:", position.coords.longitude);
+            // console.log("Accuracy (meter):", position.coords.accuracy);
             
             // Set koordinat ke hidden input
             var latDatang = document.getElementById('latitude-datang');
