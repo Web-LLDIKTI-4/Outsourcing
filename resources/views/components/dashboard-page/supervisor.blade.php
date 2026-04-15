@@ -421,3 +421,5 @@
         </div>
     </div>
 </div>
+
+<x-script />

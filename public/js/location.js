@@ -60,11 +60,11 @@
             latitude: -6.933264174923097,
             longitude: 107.7706340116194
         },
-        // {
-        //     name: 'Kantor Lainnya (Testing)',
-        //     latitude: -6.764732851485779,
-        //     longitude: 108.27309700304878
-        // }
+        {
+            name: 'Kantor Lainnya (Testing)',
+            latitude: -6.764732851485779,
+            longitude: 108.27309700304878
+        }
     ];
     
     var RADIUS_MAX = 100; // Radius maksimal dalam meter
